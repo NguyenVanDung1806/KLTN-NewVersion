@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hướng dẫn sử dụng - Nông Trí AI</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- HTMX -->
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    
+    <!-- Alpine.js -->
+    <script defer src="https://unpkg.com/alpinejs@3.13.3/dist/cdn.min.js"></script>
+    
+    <!-- Custom Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'green-primary': '#22c55e',
+                        'green-dark': '#166534',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-gradient-to-br from-green-50 via-emerald-50 to-teal-50 min-h-screen flex flex-col">
+    
+    <!-- Navigation Bar -->
+    <header class="bg-white/90 backdrop-blur-md shadow-lg sticky top-0 z-50" x-data="{ mobileMenuOpen: false }">
+        <nav class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <a href="/" class="flex items-center space-x-2 group">
+                    <span class="text-3xl group-hover:scale-110 transition-transform duration-200">🌱</span>
+                    <span class="text-xl sm:text-2xl font-bold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent">
+                        Nông Trí AI
+                    </span>
+                </a>
+                
+                <!-- Desktop Navigation -->
+                <div class="hidden md:flex items-center space-x-1">
+                    <a href="/guide" class="px-4 py-2 text-gray-700 hover:text-green-600 hover:bg-green-50 rounded-lg transition-all duration-200 font-medium">
+                        📖 Hướng dẫn
+                    </a>
+                    <a href="/contact" class="px-4 py-2 text-gray-700 hover:text-green-600 hover:bg-green-50 rounded-lg transition-all duration-200 font-medium">
+                        📞 Liên hệ
+                    </a>
+                    <a href="/sticktree" class="px-4 py-2 text-gray-700 hover:text-green-600 hover:bg-green-50 rounded-lg transition-all duration-200 font-medium">
+                        🌳 Khám phá
+                    </a>
+                    <a href="/blognews" class="px-4 py-2 text-gray-700 hover:text-green-600 hover:bg-green-50 rounded-lg transition-all duration-200 font-medium">
+                        📰 Tin tức
+                    </a>
+                </div>
+                
+                <!-- Mobile menu button -->
+                <button @click="mobileMenuOpen = !mobileMenuOpen" class="md:hidden p-2 rounded-lg hover:bg-green-50 transition-colors">
+                    <svg class="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path x-show="!mobileMenuOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                        <path x-show="mobileMenuOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <!-- Mobile Navigation -->
+            <div x-show="mobileMenuOpen" 
+                 x-transition:enter="transition ease-out duration-200"
+                 x-transition:enter-start="opacity-0 transform -translate-y-2"
+                 x-transition:enter-end="opacity-100 transform translate-y-0"
+                 x-transition:leave="transition ease-in duration-150"
+                 x-transition:leave-start="opacity-100 transform translate-y-0"
+                 x-transition:leave-end="opacity-0 transform -translate-y-2"
+                 class="md:hidden pb-4">
+                <div class="flex flex-col space-y-2">
+                    <a href="/guide" class="px-4 py-3 text-gray-700 hover:bg-green-50 rounded-lg transition-colors font-medium">
+                        📖 Hướng dẫn
+                    </a>
+                    <a href="/contact" class="px-4 py-3 text-gray-700 hover:bg-green-50 rounded-lg transition-colors font-medium">
+                        📞 Liên hệ
+                    </a>
+                    <a href="/sticktree" class="px-4 py-3 text-gray-700 hover:bg-green-50 rounded-lg transition-colors font-medium">
+                        🌳 Khám phá
+                    </a>
+                    <a href="/blognews" class="px-4 py-3 text-gray-700 hover:bg-green-50 rounded-lg transition-colors font-medium">
+                        📰 Tin tức
+                    </a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 container mx-auto px-4 py-8 sm:py-12">
+        <div class="max-w-4xl mx-auto">
+            
+            <!-- Page Title -->
+            <div class="text-center mb-8">
+                <div class="text-5xl mb-4">📖</div>
+                <h1 class="text-3xl sm:text-4xl font-bold text-gray-800 mb-3">
+                    Hướng dẫn sử dụng
+                </h1>
+                <p class="text-gray-600">
+                    Cách sử dụng hệ thống chẩn đoán bệnh cây trồng AI
+                </p>
+            </div>
+
+            <!-- Content Card -->
+            <div class="bg-white rounded-2xl shadow-xl p-6 sm:p-8 lg:p-10 space-y-8">
+                
+                <!-- Step 1 -->
+                <div class="space-y-3">
+                    <div class="flex items-start space-x-3">
+                        <div class="flex-shrink-0 w-8 h-8 bg-green-500 text-white rounded-full flex items-center justify-center font-bold">
+                            1
+                        </div>
+                        <div class="flex-1">
+                            <h2 class="text-xl font-bold text-gray-800 mb-2">Chuẩn bị ảnh</h2>
+                            <ul class="space-y-2 text-gray-600">
+                                <li class="flex items-start">
+                                    <span class="text-green-500 mr-2">✓</span>
+                                    <span>Chụp ảnh lá, thân hoặc quả bị bệnh với ánh sáng tự nhiên</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="text-green-500 mr-2">✓</span>
+                                    <span>Đảm bảo phần bệnh chiếm phần lớn khung hình</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="text-green-500 mr-2">✓</span>
+                                    <span>Tránh phông nền phức tạp, nên chụp trên nền đơn giản</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="border-gray-200">
+
+                <!-- Step 2 -->
+                <div class="space-y-3">
+                    <div class="flex items-start space-x-3">
+                        <div class="flex-shrink-0 w-8 h-8 bg-green-500 text-white rounded-full flex items-center justify-center font-bold">
+                            2
+                        </div>
+                        <div class="flex-1">
+                            <h2 class="text-xl font-bold text-gray-800 mb-2">Thao tác trên ứng dụng</h2>
+                            <ul class="space-y-2 text-gray-600">
+                                <li class="flex items-start">
+                                    <span class="text-green-500 mr-2">✓</span>
+                                    <span>Chọn <strong>Loại cây</strong> từ danh sách (Lúa, Cà chua, Táo...)</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="text-green-500 mr-2">✓</span>
+                                    <span>Nhấn vào ô tải ảnh hoặc kéo thả ảnh trực tiếp</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="text-green-500 mr-2">✓</span>
+                                    <span>Bấm nút <strong class="text-green-600">Chẩn đoán ngay</strong></span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="border-gray-200">
+
+                <!-- Step 3 -->
+                <div class="space-y-3">
+                    <div class="flex items-start space-x-3">
+                        <div class="flex-shrink-0 w-8 h-8 bg-green-500 text-white rounded-full flex items-center justify-center font-bold">
+                            3
+                        </div>
+                        <div class="flex-1">
+                            <h2 class="text-xl font-bold text-gray-800 mb-2">Đọc kết quả</h2>
+                            <p class="text-gray-600 mb-3">
+                                Trang kết quả sẽ hiển thị:
+                            </p>
+                            <ul class="space-y-2 text-gray-600">
+                                <li class="flex items-start">
+                                    <span class="text-green-500 mr-2">•</span>
+                                    <span><strong>Tên bệnh</strong> được dự đoán và độ tin cậy (%)</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="text-green-500 mr-2">•</span>
+                                    <span><strong>Bảng xác suất</strong> cho các bệnh khác để bạn tham khảo</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="text-green-500 mr-2">•</span>
+                                    <span><strong>Nút tư vấn điều trị</strong> để nhận phác đồ từ AI</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="border-gray-200">
+
+                <!-- Step 4 -->
+                <div class="space-y-3">
+                    <div class="flex items-start space-x-3">
+                        <div class="flex-shrink-0 w-8 h-8 bg-green-500 text-white rounded-full flex items-center justify-center font-bold">
+                            4
+                        </div>
+                        <div class="flex-1">
+                            <h2 class="text-xl font-bold text-gray-800 mb-2">Tư vấn AI</h2>
+                            <ul class="space-y-2 text-gray-600">
+                                <li class="flex items-start">
+                                    <span class="text-green-500 mr-2">✓</span>
+                                    <span>Nhấn nút <strong class="text-blue-600">"Tư vấn điều trị"</strong> để AI gợi ý phương pháp xử lý</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="text-green-500 mr-2">✓</span>
+                                    <span>Sử dụng chatbot để hỏi thêm về triệu chứng, nguyên nhân, phòng ngừa</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="text-green-500 mr-2">✓</span>
+                                    <span>Chatbot sẽ trả lời 24/7 miễn phí</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="border-gray-200">
+
+                <!-- Tips -->
+                <div class="bg-yellow-50 border-2 border-yellow-200 rounded-xl p-6">
+                    <h3 class="text-lg font-bold text-yellow-800 mb-3 flex items-center">
+                        <span class="text-2xl mr-2">💡</span>
+                        Mẹo sử dụng hiệu quả
+                    </h3>
+                    <ul class="space-y-2 text-yellow-800">
+                        <li class="flex items-start">
+                            <span class="mr-2">•</span>
+                            <span>Chụp nhiều góc độ khác nhau nếu độ tin cậy thấp (&lt; 70%)</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="mr-2">•</span>
+                            <span>Kết hợp kiểm tra thực tế (thời tiết, đất, nước) trước khi xử lý</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="mr-2">•</span>
+                            <span>Lưu ảnh và kết quả để theo dõi tiến triển bệnh</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Back Button -->
+                <div class="text-center pt-4">
+                    <a href="/" class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-green-500 to-emerald-600 text-white font-semibold rounded-xl hover:from-green-600 hover:to-emerald-700 transition-all duration-200 shadow-lg hover:shadow-xl">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                        </svg>
+                        Quay lại trang chủ
+                    </a>
+                </div>
+
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white/90 backdrop-blur-md shadow-lg mt-12">
+        <div class="container mx-auto px-4 py-6 text-center">
+            <p class="text-gray-600 text-sm">
+                © 2025 <span class="font-semibold text-green-600">Nông Trí AI</span> • 
+                Thiết kế cho nông dân Việt Nam • 
+                <a href="mailto:support@nongtri.vn" class="text-green-600 hover:text-green-700 font-medium hover:underline">
+                    support@nongtri.vn
+                </a>
+            </p>
+        </div>
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tin tức Nông nghiệp - Nông Trí AI</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- HTMX -->
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    
+    <!-- Alpine.js -->
+    <script defer src="https://unpkg.com/alpinejs@3.13.3/dist/cdn.min.js"></script>
+    
+    <!-- Custom Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'green-primary': '#22c55e',
+                        'green-dark': '#166534',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-gradient-to-br from-green-50 via-emerald-50 to-teal-50 min-h-screen flex flex-col">
+    
+    <!-- Navigation Bar -->
+    <header class="bg-white/90 backdrop-blur-md shadow-lg sticky top-0 z-50" x-data="{ mobileMenuOpen: false }">
+        <nav class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <a href="/" class="flex items-center space-x-2 group">
+                    <span class="text-3xl group-hover:scale-110 transition-transform duration-200">🌱</span>
+                    <span class="text-xl sm:text-2xl font-bold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent">
+                        Nông Trí AI
+                    </span>
+                </a>
+                
+                <!-- Desktop Navigation -->
+                <div class="hidden md:flex items-center space-x-1">
+                    <a href="/guide" class="px-4 py-2 text-gray-700 hover:text-green-600 hover:bg-green-50 rounded-lg transition-all duration-200 font-medium">
+                        📖 Hướng dẫn
+                    </a>
+                    <a href="/contact" class="px-4 py-2 text-gray-700 hover:text-green-600 hover:bg-green-50 rounded-lg transition-all duration-200 font-medium">
+                        📞 Liên hệ
+                    </a>
+                    <a href="/sticktree" class="px-4 py-2 text-gray-700 hover:text-green-600 hover:bg-green-50 rounded-lg transition-all duration-200 font-medium">
+                        🌳 Khám phá
+                    </a>
+                    <a href="/blognews" class="px-4 py-2 text-gray-700 hover:text-green-600 hover:bg-green-50 rounded-lg transition-all duration-200 font-medium">
+                        📰 Tin tức
+                    </a>
+                </div>
+                
+                <!-- Mobile menu button -->
+                <button @click="mobileMenuOpen = !mobileMenuOpen" class="md:hidden p-2 rounded-lg hover:bg-green-50 transition-colors">
+                    <svg class="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path x-show="!mobileMenuOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                        <path x-show="mobileMenuOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <!-- Mobile Navigation -->
+            <div x-show="mobileMenuOpen" 
+                 x-transition:enter="transition ease-out duration-200"
+                 x-transition:enter-start="opacity-0 transform -translate-y-2"
+                 x-transition:enter-end="opacity-100 transform translate-y-0"
+                 x-transition:leave="transition ease-in duration-150"
+                 x-transition:leave-start="opacity-100 transform translate-y-0"
+                 x-transition:leave-end="opacity-0 transform -translate-y-2"
+                 class="md:hidden pb-4">
+                <div class="flex flex-col space-y-2">
+                    <a href="/guide" class="px-4 py-3 text-gray-700 hover:bg-green-50 rounded-lg transition-colors font-medium">
+                        📖 Hướng dẫn
+                    </a>
+                    <a href="/contact" class="px-4 py-3 text-gray-700 hover:bg-green-50 rounded-lg transition-colors font-medium">
+                        📞 Liên hệ
+                    </a>
+                    <a href="/sticktree" class="px-4 py-3 text-gray-700 hover:bg-green-50 rounded-lg transition-colors font-medium">
+                        🌳 Khám phá
+                    </a>
+                    <a href="/blognews" class="px-4 py-3 text-gray-700 hover:bg-green-50 rounded-lg transition-colors font-medium">
+                        📰 Tin tức
+                    </a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 container mx-auto px-4 py-8 sm:py-12">
+        <div class="max-w-5xl mx-auto">
+            
+            <!-- Page Title -->
+            <div class="text-center mb-8">
+                <div class="text-5xl mb-4">📰</div>
+                <h1 class="text-3xl sm:text-4xl font-bold text-gray-800 mb-3">
+                    Tin tức Nông nghiệp
+                </h1>
+                <p class="text-gray-600">
+                    Cập nhật những tin tức mới nhất về nông nghiệp và công nghệ
+                </p>
+            </div>
+
+            <!-- Blog Posts -->
+            <div class="space-y-6">
+                
+                <!-- Post 1 -->
+                <article class="bg-white rounded-2xl shadow-xl p-6 sm:p-8 hover:shadow-2xl transition-all duration-200">
+                    <div class="flex items-start space-x-4">
+                        <div class="flex-shrink-0 w-16 h-16 bg-gradient-to-br from-green-400 to-emerald-500 rounded-xl flex items-center justify-center text-3xl">
+                            🌾
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex items-center space-x-2 text-sm text-gray-500 mb-2">
+                                <span>📅 20/05/2025</span>
+                                <span>•</span>
+                                <span>👤 Admin</span>
+                            </div>
+                            <h2 class="text-2xl font-bold text-gray-800 mb-3 hover:text-green-600 transition-colors">
+                                Cập nhật kỹ thuật trồng lúa mùa hè
+                            </h2>
+                            <p class="text-gray-600 mb-4 leading-relaxed">
+                                Mùa hè năm nay, bà con nông dân có thể áp dụng phương pháp canh tác luân canh 
+                                kết hợp với bón phân sinh học để nâng cao năng suất. Nghiên cứu mới cho thấy 
+                                việc sử dụng công nghệ AI trong quản lý mùa vụ có thể tăng năng suất lên đến 25%.
+                            </p>
+                            <div class="flex flex-wrap gap-2 mb-4">
+                                <span class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm font-medium">Lúa</span>
+                                <span class="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-medium">Kỹ thuật</span>
+                                <span class="px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-sm font-medium">AI</span>
+                            </div>
+                            <a href="#" class="inline-flex items-center text-green-600 hover:text-green-700 font-semibold hover:underline">
+                                Đọc tiếp
+                                <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Post 2 -->
+                <article class="bg-white rounded-2xl shadow-xl p-6 sm:p-8 hover:shadow-2xl transition-all duration-200">
+                    <div class="flex items-start space-x-4">
+                        <div class="flex-shrink-0 w-16 h-16 bg-gradient-to-br from-red-400 to-pink-500 rounded-xl flex items-center justify-center text-3xl">
+                            ☕
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex items-center space-x-2 text-sm text-gray-500 mb-2">
+                                <span>📅 18/05/2025</span>
+                                <span>•</span>
+                                <span>👤 Admin</span>
+                            </div>
+                            <h2 class="text-2xl font-bold text-gray-800 mb-3 hover:text-green-600 transition-colors">
+                                Giải pháp phòng ngừa sâu bệnh cho cây cà phê
+                            </h2>
+                            <p class="text-gray-600 mb-4 leading-relaxed">
+                                Sâu đục quả cà phê đang hoành hành tại Tây Nguyên. Dưới đây là một số biện pháp 
+                                kết hợp giữa sinh học và hóa học để kiểm soát hiệu quả. Chuyên gia khuyến cáo 
+                                nên sử dụng bẫy sinh học kết hợp với hệ thống giám sát AI để phát hiện sớm.
+                            </p>
+                            <div class="flex flex-wrap gap-2 mb-4">
+                                <span class="px-3 py-1 bg-red-100 text-red-700 rounded-full text-sm font-medium">Cà phê</span>
+                                <span class="px-3 py-1 bg-yellow-100 text-yellow-700 rounded-full text-sm font-medium">Sâu bệnh</span>
+                                <span class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm font-medium">Phòng trừ</span>
+                            </div>
+                            <a href="#" class="inline-flex items-center text-green-600 hover:text-green-700 font-semibold hover:underline">
+                                Đọc tiếp
+                                <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Post 3 -->
+                <article class="bg-white rounded-2xl shadow-xl p-6 sm:p-8 hover:shadow-2xl transition-all duration-200">
+                    <div class="flex items-start space-x-4">
+                        <div class="flex-shrink-0 w-16 h-16 bg-gradient-to-br from-blue-400 to-cyan-500 rounded-xl flex items-center justify-center text-3xl">
+                            🤖
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex items-center space-x-2 text-sm text-gray-500 mb-2">
+                                <span>📅 15/05/2025</span>
+                                <span>•</span>
+                                <span>👤 Admin</span>
+                            </div>
+                            <h2 class="text-2xl font-bold text-gray-800 mb-3 hover:text-green-600 transition-colors">
+                                Ứng dụng IoT trong vườn cây ăn trái
+                            </h2>
+                            <p class="text-gray-600 mb-4 leading-relaxed">
+                                Công nghệ IoT giờ đây không chỉ có trên các trang trại lớn mà đã gần gũi với hộ gia đình. 
+                                Tìm hiểu cách lắp đặt cảm biến độ ẩm, nhiệt độ để tự động tưới nước tiết kiệm và 
+                                hiệu quả. Chi phí đầu tư ban đầu chỉ từ 2-3 triệu đồng.
+                            </p>
+                            <div class="flex flex-wrap gap-2 mb-4">
+                                <span class="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-medium">IoT</span>
+                                <span class="px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-sm font-medium">Smart Farm</span>
+                                <span class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm font-medium">Tiết kiệm</span>
+                            </div>
+                            <a href="#" class="inline-flex items-center text-green-600 hover:text-green-700 font-semibold hover:underline">
+                                Đọc tiếp
+                                <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Post 4 -->
+                <article class="bg-white rounded-2xl shadow-xl p-6 sm:p-8 hover:shadow-2xl transition-all duration-200">
+                    <div class="flex items-start space-x-4">
+                        <div class="flex-shrink-0 w-16 h-16 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-xl flex items-center justify-center text-3xl">
+                            🌤️
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex items-center space-x-2 text-sm text-gray-500 mb-2">
+                                <span>📅 12/05/2025</span>
+                                <span>•</span>
+                                <span>👤 Admin</span>
+                            </div>
+                            <h2 class="text-2xl font-bold text-gray-800 mb-3 hover:text-green-600 transition-colors">
+                                Dự báo thời tiết hỗ trợ nông dân
+                            </h2>
+                            <p class="text-gray-600 mb-4 leading-relaxed">
+                                Hệ thống dự báo thời tiết chuyên dụng cho nông nghiệp giúp bà con chủ động trong 
+                                việc tưới tiêu, phun thuốc và thu hoạch. Độ chính xác lên đến 90% trong 7 ngày tới.
+                                Ứng dụng AI còn gợi ý thời điểm tốt nhất để phun thuốc và bón phân.
+                            </p>
+                            <div class="flex flex-wrap gap-2 mb-4">
+                                <span class="px-3 py-1 bg-yellow-100 text-yellow-700 rounded-full text-sm font-medium">Thời tiết</span>
+                                <span class="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-medium">Dự báo</span>
+                                <span class="px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-sm font-medium">AI</span>
+                            </div>
+                            <a href="#" class="inline-flex items-center text-green-600 hover:text-green-700 font-semibold hover:underline">
+                                Đọc tiếp
+                                <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Newsletter Subscribe -->
+                <div class="bg-gradient-to-r from-green-500 to-emerald-600 rounded-2xl shadow-xl p-8 text-white text-center">
+                    <h3 class="text-2xl font-bold mb-3">📧 Đăng ký nhận tin</h3>
+                    <p class="mb-6 opacity-90">
+                        Nhận tin tức mới nhất về nông nghiệp và công nghệ AI qua email
+                    </p>
+                    <form class="max-w-md mx-auto flex gap-2">
+                        <input type="email" 
+                               placeholder="Email của bạn" 
+                               required
+                               class="flex-1 px-4 py-3 rounded-lg text-gray-800 focus:outline-none focus:ring-2 focus:ring-white">
+                        <button type="submit" 
+                                class="px-6 py-3 bg-white text-green-600 font-semibold rounded-lg hover:bg-gray-100 transition-colors">
+                            Đăng ký
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Back Button -->
+                <div class="text-center pt-6">
+                    <a href="/" class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-green-500 to-emerald-600 text-white font-semibold rounded-xl hover:from-green-600 hover:to-emerald-700 transition-all duration-200 shadow-lg hover:shadow-xl">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                        </svg>
+                        Quay lại trang chủ
+                    </a>
+                </div>
+
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white/90 backdrop-blur-md shadow-lg mt-12">
+        <div class="container mx-auto px-4 py-6 text-center">
+            <p class="text-gray-600 text-sm">
+                © 2025 <span class="font-semibold text-green-600">Nông Trí AI</span> • 
+                Thiết kế cho nông dân Việt Nam • 
+                <a href="mailto:support@nongtri.vn" class="text-green-600 hover:text-green-700 font-medium hover:underline">
+                    support@nongtri.vn
+                </a>
+            </p>
+        </div>
+    </footer>
+
+</body>
+</html>

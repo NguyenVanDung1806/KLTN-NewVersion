@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chatbot AI - Nông Trí AI</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- HTMX -->
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    
+    <!-- Alpine.js -->
+    <script defer src="https://unpkg.com/alpinejs@3.13.3/dist/cdn.min.js"></script>
+    
+    <!-- Auth & Chat History -->
+    <script src="/js/auth.js"></script>
+    <script src="/js/chat-history.js"></script>
+    <script src="/js/notifications.js"></script>
+    <script src="/js/keyboard-shortcuts.js"></script>
+    
+    <!-- Custom Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'green-primary': '#22c55e',
+                        'green-dark': '#166534',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        /* Custom scrollbar */
+        .chat-container::-webkit-scrollbar,
+        .sidebar-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .chat-container::-webkit-scrollbar-track,
+        .sidebar-scroll::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        .chat-container::-webkit-scrollbar-thumb,
+        .sidebar-scroll::-webkit-scrollbar-thumb {
+            background: #22c55e;
+            border-radius: 10px;
+        }
+        .chat-container::-webkit-scrollbar-thumb:hover,
+        .sidebar-scroll::-webkit-scrollbar-thumb:hover {
+            background: #16a34a;
+        }
+        
+        /* Loading dots animation */
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .dot-bounce {
+            animation: bounce 1s infinite;
+        }
+        .dot-bounce:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        .dot-bounce:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        
+        /* Sidebar transitions */
+        .sidebar-enter {
+            transform: translateX(-100%);
+        }
+        .sidebar-enter-active {
+            transform: translateX(0);
+            transition: transform 0.3s ease-out;
+        }
+    </style>
+</head>
+
+<body class="bg-gradient-to-br from-green-50 via-emerald-50 to-teal-50 min-h-screen flex flex-col">
+    
+    <!-- Navigation Bar -->
+    <header class="bg-white/90 backdrop-blur-md shadow-lg sticky top-0 z-50" x-data="{ mobileMenuOpen: false, user: null, userMenuOpen: false, init() { this.user = Auth.getUser(); } }">
+        <nav class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <a href="/" class="flex items-center space-x-2 group">
+                    <span class="text-3xl group-hover:scale-110 transition-transform duration-200">🌱</span>
+                    <span class="text-xl sm:text-2xl font-bold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent">
+                        Nông Trí AI
+                    </span>
+                </a>
+                
+                <!-- Desktop Navigation -->
+                <div class="hidden md:flex items-center space-x-1">
+                    <a href="/guide" class="px-4 py-2 text-gray-700 hover:text-green-600 hover:bg-green-50 rounded-lg transition-all duration-200 font-medium">
+                        📖 Hướng dẫn
+                    </a>
+                    <a href="/contact" class="px-4 py-2 text-gray-700 hover:text-green-600 hover:bg-green-50 rounded-lg transition-all duration-200 font-medium">
+                        📞 Liên hệ
+                    </a>
+                    <a href="/sticktree" class="px-4 py-2 text-gray-700 hover:text-green-600 hover:bg-green-50 rounded-lg transition-all duration-200 font-medium">
+                        🌳 Khám phá
+                    </a>
+                    <a href="/blognews" class="px-4 py-2 text-gray-700 hover:text-green-600 hover:bg-green-50 rounded-lg transition-all duration-200 font-medium">
+                        📰 Tin tức
+                    </a>
+                    <a href="/chatbot" class="px-4 py-2 text-green-600 bg-green-50 rounded-lg font-medium">
+                        🤖 Chatbot
+                    </a>
+                    <a href="/weather" class="px-4 py-2 text-gray-700 hover:text-green-600 hover:bg-green-50 rounded-lg transition-all duration-200 font-medium">
+                        🌤️ Thời tiết
+                    </a>
+                    
+                    <!-- Auth Buttons (Not Logged In) -->
+                    <div x-show="!user" class="flex items-center space-x-2 ml-4">
+                        <a href="/login" class="px-4 py-2 text-green-600 hover:text-green-700 font-medium">
+                            Đăng nhập
+                        </a>
+                        <a href="/register" class="px-4 py-2 bg-gradient-to-r from-green-500 to-emerald-600 text-white font-semibold rounded-lg hover:shadow-lg transition-all duration-200">
+                            Đăng ký
+                        </a>
+                    </div>
+                    
+                    <!-- User Menu (Logged In) -->
+                    <div x-show="user" class="relative ml-4" @click.away="userMenuOpen = false">
+                        <button @click="userMenuOpen = !userMenuOpen" class="flex items-center space-x-2 px-3 py-2 rounded-lg hover:bg-green-50 transition-colors">
+                            <div class="w-8 h-8 bg-gradient-to-br from-green-400 to-emerald-500 rounded-full flex items-center justify-center text-white font-bold text-sm">
+                                <span x-text="user?.username?.charAt(0).toUpperCase()">U</span>
+                            </div>
+                            <span class="font-medium text-gray-700" x-text="user?.username"></span>
+                            <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </button>
+                        
+                        <div x-show="userMenuOpen" 
+                             x-transition:enter="transition ease-out duration-100"
+                             x-transition:enter-start="opacity-0 scale-95"
+                             x-transition:enter-end="opacity-100 scale-100"
+                             x-transition:leave="transition ease-in duration-75"
+                             x-transition:leave-start="opacity-100 scale-100"
+                             x-transition:leave-end="opacity-0 scale-95"
+                             class="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-xl py-2 z-50">
+                            <div class="px-4 py-2 border-b border-gray-100">
+                                <p class="text-sm font-semibold text-gray-800" x-text="user?.full_name || user?.username"></p>
+                                <p class="text-xs text-gray-500" x-text="user?.email"></p>
+                            </div>
+                            <a href="/profile" class="block px-4 py-2 text-sm text-gray-700 hover:bg-green-50 transition-colors">
+                                👤 Tài khoản
+                            </a>
+                            <button @click="Auth.logout()" class="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors">
+                                🚪 Đăng xuất
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Mobile menu button -->
+                <button @click="mobileMenuOpen = !mobileMenuOpen" class="md:hidden p-2 rounded-lg hover:bg-green-50 transition-colors">
+                    <svg class="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path x-show="!mobileMenuOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                        <path x-show="mobileMenuOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <!-- Mobile Navigation -->
+            <div x-show="mobileMenuOpen" 
+                 x-transition:enter="transition ease-out duration-200"
+                 x-transition:enter-start="opacity-0 transform -translate-y-2"
+                 x-transition:enter-end="opacity-100 transform translate-y-0"
+                 x-transition:leave="transition ease-in duration-150"
+                 x-transition:leave-start="opacity-100 transform translate-y-0"
+                 x-transition:leave-end="opacity-0 transform -translate-y-2"
+                 class="md:hidden pb-4">
+                <div class="flex flex-col space-y-2">
+                    <a href="/guide" class="px-4 py-3 text-gray-700 hover:bg-green-50 rounded-lg transition-colors font-medium">
+                        📖 Hướng dẫn
+                    </a>
+                    <a href="/contact" class="px-4 py-3 text-gray-700 hover:bg-green-50 rounded-lg transition-colors font-medium">
+                        📞 Liên hệ
+                    </a>
+                    <a href="/sticktree" class="px-4 py-3 text-gray-700 hover:bg-green-50 rounded-lg transition-colors font-medium">
+                        🌳 Khám phá
+                    </a>
+                    <a href="/blognews" class="px-4 py-3 text-gray-700 hover:bg-green-50 rounded-lg transition-colors font-medium">
+                        📰 Tin tức
+                    </a>
+                    <a href="/chatbot" class="px-4 py-3 text-green-600 bg-green-50 rounded-lg font-medium">
+                        🤖 Chatbot
+                    </a>
+                    <a href="/weather" class="px-4 py-3 text-gray-700 hover:bg-green-50 rounded-lg transition-colors font-medium">
+                        🌤️ Thời tiết
+                    </a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 container mx-auto px-4 py-6 sm:py-8 overflow-hidden">
+        <div class="max-w-7xl mx-auto h-full flex gap-4" 
+             x-data="{
+                 // User & Auth
+                 user: null,
+                 isAuthenticated: false,
+                 
+                 // Conversations
+                 conversations: [],
+                 currentConversationId: null,
+                 showSidebar: true,
+                 loadingConversations: false,
+                 
+                 // Messages
+                 messages: [
+                     {
+                         role: 'assistant',
+                         content: 'Xin chào! 👋 Tôi là Chatbot AI của Nông Trí. Tôi có thể giúp bạn về:<br><br>🌱 Chẩn đoán bệnh cây trồng<br>💊 Phương pháp điều trị<br>🛡️ Phòng ngừa bệnh<br>🌾 Kỹ thuật canh tác<br><br>Bạn có thắc mắc gì không?'
+                     }
+                 ],
+                 userInput: '',
+                 isLoading: false,
+                 
+                 async init() {
+                     // Check authentication
+                     this.user = Auth.getUser();
+                     this.isAuthenticated = Auth.isAuthenticated();
+                     
+                     // Initialize keyboard shortcuts
+                     ChatbotShortcuts.init(this);
+                     
+                     // Load conversations if authenticated
+                     if (this.isAuthenticated) {
+                         await this.loadConversations();
+                     }
+                     
+                     // Check if disease parameter is in URL
+                     const urlParams = new URLSearchParams(window.location.search);
+                     const disease = urlParams.get('disease');
+                     if (disease) {
+                         this.userInput = `Cho tôi biết thêm về bệnh ${disease}, cách điều trị và phòng ngừa chi tiết?`;
+                         setTimeout(() => this.sendMessage(), 500);
+                     }
+                 },
+                 
+                 async loadConversations() {
+                     this.loadingConversations = true;
+                     try {
+                         this.conversations = await ChatHistory.loadConversations();
+                     } catch (error) {
+                         console.error('Failed to load conversations:', error);
+                         Notifications.error('Không thể tải lịch sử trò chuyện');
+                     } finally {
+                         this.loadingConversations = false;
+                     }
+                 },
+                 
+                 async loadConversation(conversationId) {
+                     try {
+                         const data = await ChatHistory.loadConversation(conversationId);
+                         if (data) {
+                             this.currentConversationId = conversationId;
+                             this.messages = data.messages.map(msg => ({
+                                 role: msg.role,
+                                 content: msg.content
+                             }));
+                             this.$nextTick(() => {
+                                 const container = this.$refs.chatContainer;
+                                 if (container) container.scrollTop = container.scrollHeight;
+                             });
+                             Notifications.success('Đã tải cuộc trò chuyện', 2000);
+                         }
+                     } catch (error) {
+                         console.error('Failed to load conversation:', error);
+                         Notifications.error('Không thể tải cuộc trò chuyện này');
+                     }
+                 },
+                 
+                 async createNewConversation() {
+                     this.currentConversationId = null;
+                     this.messages = [
+                         {
+                             role: 'assistant',
+                             content: 'Xin chào! 👋 Tôi là Chatbot AI của Nông Trí. Tôi có thể giúp bạn về:<br><br>🌱 Chẩn đoán bệnh cây trồng<br>💊 Phương pháp điều trị<br>🛡️ Phòng ngừa bệnh<br>🌾 Kỹ thuật canh tác<br><br>Bạn có thắc mắc gì không?'
+                         }
+                     ];
+                     Notifications.info('Cuộc trò chuyện mới đã được tạo', 2000);
+                 },
+                 
+                 async deleteConversation(conversationId, event) {
+                     event.stopPropagation();
+                     if (!confirm('Bạn có chắc muốn xóa cuộc trò chuyện này?')) return;
+                     
+                     const loadingNotif = Notifications.loading('Đang xóa...');
+                     const success = await ChatHistory.deleteConversation(conversationId);
+                     Notifications.remove(loadingNotif);
+                     
+                     if (success) {
+                         this.conversations = this.conversations.filter(c => c.id !== conversationId);
+                         if (this.currentConversationId === conversationId) {
+                             this.createNewConversation();
+                         }
+                         Notifications.success('Đã xóa cuộc trò chuyện');
+                     } else {
+                         Notifications.error('Không thể xóa cuộc trò chuyện');
+                     }
+                 },
+                 
+                 async sendMessage() {
+                     if (!this.userInput.trim() || this.isLoading) return;
+                     
+                     const question = this.userInput.trim();
+                     this.messages.push({ role: 'user', content: question });
+                     this.userInput = '';
+                     this.isLoading = true;
+                     
+                     this.$nextTick(() => {
+                         const container = this.$refs.chatContainer;
+                         if (container) container.scrollTop = container.scrollHeight;
+                     });
+                     
+                     try {
+                         const headers = { 'Content-Type': 'application/json' };
+                         const body = { question: question };
+                         
+                         // Add conversation_id if authenticated
+                         if (this.isAuthenticated && this.currentConversationId) {
+                             body.conversation_id = this.currentConversationId;
+                         }
+                         
+                         // Add Authorization header if authenticated
+                         if (this.isAuthenticated) {
+                             const token = Auth.getToken();
+                             if (token) {
+                                 headers['Authorization'] = `Bearer ${token}`;
+                             }
+                         }
+                         
+                         const response = await fetch('/api/v1/chat', {
+                             method: 'POST',
+                             headers: headers,
+                             body: JSON.stringify(body)
+                         });
+                         
+                         const data = await response.json();
+                         
+                         this.messages.push({
+                             role: 'assistant',
+                             content: data.response
+                         });
+                         
+                         // Update conversation_id if this was a new conversation
+                         if (this.isAuthenticated && data.conversation_id && data.conversation_id !== 0) {
+                             if (!this.currentConversationId) {
+                                 this.currentConversationId = data.conversation_id;
+                                 await this.loadConversations();
+                             }
+                         }
+                     } catch (error) {
+                         console.error('Chat error:', error);
+                         this.messages.push({
+                             role: 'assistant',
+                             content: '❌ Xin lỗi, đã có lỗi xảy ra. Vui lòng thử lại.'
+                         });
+                         Notifications.error('Không thể gửi tin nhắn. Vui lòng thử lại.');
+                     } finally {
+                         this.isLoading = false;
+                         this.$nextTick(() => {
+                             const container = this.$refs.chatContainer;
+                             if (container) container.scrollTop = container.scrollHeight;
+                         });
+                     }
+                 },
+                 
+                 quickReply(text) {
+                     this.userInput = text;
+                     this.sendMessage();
+                 }
+             }">
+            
+            <!-- Sidebar (Conversation History) -->
+            <div x-show="isAuthenticated && showSidebar" 
+                 class="w-80 bg-white rounded-2xl shadow-xl flex flex-col"
+                 x-transition:enter="transition ease-out duration-300"
+                 x-transition:enter-start="opacity-0 transform -translate-x-4"
+                 x-transition:enter-end="opacity-100 transform translate-x-0">
+                
+                <!-- Sidebar Header -->
+                <div class="p-4 border-b border-gray-200">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="text-lg font-bold text-gray-800">💬 Lịch sử chat</h2>
+                        <button @click="showSidebar = false" class="md:hidden p-1 hover:bg-gray-100 rounded">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <button @click="createNewConversation()" 
+                            class="w-full px-4 py-2 bg-gradient-to-r from-green-500 to-emerald-600 text-white font-semibold rounded-lg hover:shadow-lg transition-all duration-200">
+                        ➕ Cuộc trò chuyện mới
+                    </button>
+                </div>
+                
+                <!-- Conversations List -->
+                <div class="flex-1 overflow-y-auto sidebar-scroll p-2">
+                    <!-- Loading State -->
+                    <div x-show="loadingConversations" class="flex items-center justify-center py-8">
+                        <div class="flex space-x-2">
+                            <div class="w-2 h-2 bg-green-500 rounded-full dot-bounce"></div>
+                            <div class="w-2 h-2 bg-green-500 rounded-full dot-bounce"></div>
+                            <div class="w-2 h-2 bg-green-500 rounded-full dot-bounce"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Empty State -->
+                    <div x-show="!loadingConversations && conversations.length === 0" 
+                         class="text-center py-8 px-4">
+                        <div class="text-4xl mb-2">💬</div>
+                        <p class="text-gray-500 text-sm">Chưa có cuộc trò chuyện nào</p>
+                        <p class="text-gray-400 text-xs mt-1">Bắt đầu chat để lưu lịch sử</p>
+                    </div>
+                    
+                    <!-- Conversation Items -->
+                    <template x-for="conv in conversations" :key="conv.id">
+                        <div @click="loadConversation(conv.id)"
+                             :class="currentConversationId === conv.id ? 'bg-green-50 border-green-500' : 'bg-white border-gray-200 hover:bg-gray-50'"
+                             class="relative border-2 rounded-lg p-3 mb-2 cursor-pointer transition-all duration-200 group">
+                            <div class="flex items-start justify-between">
+                                <div class="flex-1 min-w-0 pr-2">
+                                    <h3 class="font-medium text-sm text-gray-800 truncate" x-text="conv.title"></h3>
+                                    <p class="text-xs text-gray-500 mt-1">
+                                        <span x-text="conv.message_count"></span> tin nhắn • 
+                                        <span x-text="ChatHistory.formatDate(conv.updated_at)"></span>
+                                    </p>
+                                </div>
+                                <button @click="deleteConversation(conv.id, $event)"
+                                        class="opacity-0 group-hover:opacity-100 p-1 text-red-500 hover:bg-red-50 rounded transition-all duration-200">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+            
+            <!-- Main Chat Area -->
+            <div class="flex-1 flex flex-col min-w-0">
+            
+            <!-- Chat Header -->
+            <div class="bg-white rounded-t-2xl shadow-xl p-4 sm:p-6">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-green-400 to-emerald-500 rounded-full flex items-center justify-center text-2xl">
+                            🤖
+                        </div>
+                        <div>
+                            <h1 class="text-xl sm:text-2xl font-bold text-gray-800">Chatbot AI Nông nghiệp</h1>
+                            <p class="text-sm text-gray-600">Hỗ trợ 24/7 • Powered by Gemini AI</p>
+                        </div>
+                    </div>
+                    <button @click="ChatbotShortcuts.showHelp()" 
+                            class="p-2 text-gray-500 hover:text-green-600 hover:bg-green-50 rounded-lg transition-colors"
+                            title="Phím tắt (?)">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Chat Messages Container -->
+            <div class="bg-white flex-1 overflow-y-auto chat-container p-4 sm:p-6 space-y-4" 
+                 x-ref="chatContainer"
+                 style="min-height: 400px; max-height: 600px;">
+                
+                <!-- Messages -->
+                <template x-for="(message, index) in messages" :key="index">
+                    <div :class="message.role === 'user' ? 'flex justify-end' : 'flex justify-start'">
+                        <div :class="message.role === 'user' 
+                                ? 'bg-gradient-to-r from-green-500 to-emerald-600 text-white' 
+                                : 'bg-gray-100 text-gray-800'"
+                             class="rounded-2xl px-4 py-3 max-w-xs sm:max-w-md lg:max-w-lg shadow-md">
+                            <p class="text-sm sm:text-base whitespace-pre-wrap" x-html="message.content"></p>
+                        </div>
+                    </div>
+                </template>
+                
+                <!-- Loading Indicator -->
+                <div x-show="isLoading" class="flex justify-start">
+                    <div class="bg-gray-100 rounded-2xl px-6 py-4 shadow-md">
+                        <div class="flex space-x-2">
+                            <div class="w-2 h-2 bg-gray-400 rounded-full dot-bounce"></div>
+                            <div class="w-2 h-2 bg-gray-400 rounded-full dot-bounce"></div>
+                            <div class="w-2 h-2 bg-gray-400 rounded-full dot-bounce"></div>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+
+            <!-- Quick Suggestions -->
+            <div class="bg-white px-4 sm:px-6 py-3 border-t border-gray-200">
+                <p class="text-xs text-gray-500 mb-2">💡 Gợi ý câu hỏi:</p>
+                <div class="flex flex-wrap gap-2">
+                    <button @click="quickReply('Cách phòng ngừa bệnh đạo ôn lúa?')"
+                            class="px-3 py-1.5 bg-green-50 text-green-700 rounded-lg text-xs sm:text-sm hover:bg-green-100 transition-colors">
+                        Phòng bệnh đạo ôn lúa
+                    </button>
+                    <button @click="quickReply('Triệu chứng bệnh héo vàng cà chua?')"
+                            class="px-3 py-1.5 bg-blue-50 text-blue-700 rounded-lg text-xs sm:text-sm hover:bg-blue-100 transition-colors">
+                        Bệnh héo vàng cà chua
+                    </button>
+                    <button @click="quickReply('Khi nào nên bón phân cho lúa?')"
+                            class="px-3 py-1.5 bg-purple-50 text-purple-700 rounded-lg text-xs sm:text-sm hover:bg-purple-100 transition-colors">
+                        Thời điểm bón phân
+                    </button>
+                </div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="bg-white rounded-b-2xl shadow-xl p-4 sm:p-6">
+                <form @submit.prevent="sendMessage" class="flex space-x-2 sm:space-x-3">
+                    <input type="text" 
+                           x-model="userInput"
+                           :disabled="isLoading"
+                           placeholder="Nhập câu hỏi của bạn..."
+                           class="flex-1 px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-green-500 focus:ring-2 focus:ring-green-200 transition-all duration-200 disabled:bg-gray-100 disabled:cursor-not-allowed"
+                           @keydown.enter.prevent="sendMessage">
+                    <button type="submit"
+                            :disabled="!userInput.trim() || isLoading"
+                            :class="!userInput.trim() || isLoading ? 'opacity-50 cursor-not-allowed' : 'hover:shadow-lg hover:-translate-y-0.5'"
+                            class="px-6 py-3 bg-gradient-to-r from-green-500 to-emerald-600 text-white font-semibold rounded-xl transition-all duration-200 shadow-md">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+                        </svg>
+                    </button>
+                </form>
+                <p class="text-xs text-gray-500 mt-2 text-center">
+                    💬 Chatbot sử dụng AI, câu trả lời chỉ mang tính tham khảo
+                </p>
+            </div>
+            
+            </div>
+            <!-- End Main Chat Area -->
+
+        </div>
+        
+        <!-- Toggle Sidebar Button (Mobile/Hidden Sidebar) -->
+        <button x-show="isAuthenticated && !showSidebar" 
+                @click="showSidebar = true"
+                class="fixed bottom-24 left-4 p-3 bg-green-500 text-white rounded-full shadow-lg hover:bg-green-600 transition-all duration-200 z-40">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+            </svg>
+        </button>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white/90 backdrop-blur-md shadow-lg mt-6">
+        <div class="container mx-auto px-4 py-6 text-center">
+            <p class="text-gray-600 text-sm">
+                © 2025 <span class="font-semibold text-green-600">Nông Trí AI</span> • 
+                Thiết kế cho nông dân Việt Nam • 
+                <a href="mailto:support@nongtri.vn" class="text-green-600 hover:text-green-700 font-medium hover:underline">
+                    support@nongtri.vn
+                </a>
+            </p>
+        </div>
+    </footer>
+
+</body>
+</html>

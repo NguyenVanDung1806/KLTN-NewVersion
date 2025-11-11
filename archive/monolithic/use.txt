@@ -1,0 +1,82 @@
+# ===============================================
+# DOCKER COMMANDS FOR PLANT DISEASE DIAGNOSIS
+# ===============================================
+
+# IMPORTANT: Make sure .env file exists with your API key before building!
+# The .env file will be copied into the Docker image during build.
+
+# 1. BUILD DOCKER IMAGE (includes .env file)
+docker build -t plant_disease_app .
+
+# 2. RUN CONTAINER (API key loaded from .env inside container)
+docker run -d -p 8000:8000 \
+  --name plant_diagnosis \
+  plant_disease_app
+
+# ALTERNATIVE: Override API key at runtime (optional)
+# docker run -d -p 8000:8000 \
+#   -e GEMINI_API_KEY=YOUR_GEMINI_API_KEY \
+#   --name plant_diagnosis \
+#   plant_disease_app
+
+# 3. CHECK RUNNING STATUS
+docker ps
+
+# 4. VIEW LOGS
+docker logs plant_diagnosis
+
+# 5. CHECK ON LOCAL
+# Open browser: http://localhost:8000
+
+# ===============================================
+# STOP & RESTART COMMANDS
+# ===============================================
+
+# Stop container
+docker stop plant_diagnosis
+
+# Start container again
+docker start plant_diagnosis
+
+# Remove container
+docker rm plant_diagnosis
+
+# ===============================================
+# REBUILD & REDEPLOY (After code changes)
+# ===============================================
+
+# Stop and remove old container
+docker stop plant_diagnosis && docker rm plant_diagnosis
+
+# Rebuild image
+docker build -t plant_disease_app .
+
+# Run new container with API key
+docker run -d -p 8000:8000 \
+  -e GEMINI_API_KEY=YOUR_GEMINI_API_KEY \
+  --name plant_diagnosis \
+  plant_disease_app
+
+# ===============================================
+# CLEANUP (Remove all)
+# ===============================================
+
+# Stop and remove all plant_disease_app containers
+docker ps -q --filter ancestor=plant_disease_app | xargs -r docker stop
+docker ps -a -q --filter ancestor=plant_disease_app | xargs -r docker rm
+
+# Remove image
+docker rmi plant_disease_app
+
+# ===============================================
+# EXAMPLE WITH REAL API KEY:
+# ===============================================
+# docker run -d -p 8000:8000 \
+#   -e GEMINI_API_KEY=AIzaSyAbc123... \
+#   --name plant_diagnosis \
+#   plant_disease_app       
+
+
+
+
+

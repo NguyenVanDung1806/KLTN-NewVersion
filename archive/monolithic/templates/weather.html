@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Thời tiết Nông nghiệp - Nông Trí AI</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- HTMX -->
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+
+    <!-- Alpine.js -->
+    <script
+      defer
+      src="https://unpkg.com/alpinejs@3.13.3/dist/cdn.min.js"
+    ></script>
+
+    <!-- Custom Tailwind Config -->
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              "green-primary": "#22c55e",
+              "green-dark": "#166534",
+            },
+          },
+        },
+      };
+    </script>
+
+    <style>
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .fade-in {
+        animation: fadeIn 0.5s ease;
+      }
+    </style>
+  </head>
+
+  <body
+    class="bg-gradient-to-br from-green-50 via-emerald-50 to-teal-50 min-h-screen flex flex-col"
+  >
+    <!-- Navigation Bar -->
+    <header
+      class="bg-white/90 backdrop-blur-md shadow-lg sticky top-0 z-50"
+      x-data="{ mobileMenuOpen: false }"
+    >
+      <nav class="container mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+          <!-- Logo -->
+          <a href="/" class="flex items-center space-x-2 group">
+            <span
+              class="text-3xl group-hover:scale-110 transition-transform duration-200"
+              >🌱</span
+            >
+            <span
+              class="text-xl sm:text-2xl font-bold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent"
+            >
+              Nông Trí AI
+            </span>
+          </a>
+
+          <!-- Desktop Navigation -->
+          <div class="hidden md:flex items-center space-x-1">
+            <a
+              href="/guide"
+              class="px-4 py-2 text-gray-700 hover:text-green-600 hover:bg-green-50 rounded-lg transition-all duration-200 font-medium"
+            >
+              📖 Hướng dẫn
+            </a>
+            <a
+              href="/contact"
+              class="px-4 py-2 text-gray-700 hover:text-green-600 hover:bg-green-50 rounded-lg transition-all duration-200 font-medium"
+            >
+              📞 Liên hệ
+            </a>
+            <a
+              href="/sticktree"
+              class="px-4 py-2 text-gray-700 hover:text-green-600 hover:bg-green-50 rounded-lg transition-all duration-200 font-medium"
+            >
+              🌳 Khám phá
+            </a>
+            <a
+              href="/blognews"
+              class="px-4 py-2 text-gray-700 hover:text-green-600 hover:bg-green-50 rounded-lg transition-all duration-200 font-medium"
+            >
+              📰 Tin tức
+            </a>
+            <a
+              href="/chatbot"
+              class="px-4 py-2 text-gray-700 hover:text-green-600 hover:bg-green-50 rounded-lg transition-all duration-200 font-medium"
+            >
+              🤖 Chatbot
+            </a>
+            <a
+              href="/weather"
+              class="px-4 py-2 text-green-600 bg-green-50 rounded-lg font-medium"
+            >
+              🌤️ Thời tiết
+            </a>
+          </div>
+
+          <!-- Mobile menu button -->
+          <button
+            @click="mobileMenuOpen = !mobileMenuOpen"
+            class="md:hidden p-2 rounded-lg hover:bg-green-50 transition-colors"
+          >
+            <svg
+              class="w-6 h-6 text-gray-700"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                x-show="!mobileMenuOpen"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M4 6h16M4 12h16M4 18h16"
+              />
+              <path
+                x-show="mobileMenuOpen"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Mobile Navigation -->
+        <div
+          x-show="mobileMenuOpen"
+          x-transition:enter="transition ease-out duration-200"
+          x-transition:enter-start="opacity-0 transform -translate-y-2"
+          x-transition:enter-end="opacity-100 transform translate-y-0"
+          x-transition:leave="transition ease-in duration-150"
+          x-transition:leave-start="opacity-100 transform translate-y-0"
+          x-transition:leave-end="opacity-0 transform -translate-y-2"
+          class="md:hidden pb-4"
+        >
+          <div class="flex flex-col space-y-2">
+            <a
+              href="/guide"
+              class="px-4 py-3 text-gray-700 hover:bg-green-50 rounded-lg transition-colors font-medium"
+            >
+              📖 Hướng dẫn
+            </a>
+            <a
+              href="/contact"
+              class="px-4 py-3 text-gray-700 hover:bg-green-50 rounded-lg transition-colors font-medium"
+            >
+              📞 Liên hệ
+            </a>
+            <a
+              href="/sticktree"
+              class="px-4 py-3 text-gray-700 hover:bg-green-50 rounded-lg transition-colors font-medium"
+            >
+              🌳 Khám phá
+            </a>
+            <a
+              href="/blognews"
+              class="px-4 py-3 text-gray-700 hover:bg-green-50 rounded-lg transition-colors font-medium"
+            >
+              📰 Tin tức
+            </a>
+            <a
+              href="/chatbot"
+              class="px-4 py-3 text-gray-700 hover:bg-green-50 rounded-lg transition-colors font-medium"
+            >
+              🤖 Chatbot
+            </a>
+            <a
+              href="/weather"
+              class="px-4 py-3 text-green-600 bg-green-50 rounded-lg font-medium"
+            >
+              🌤️ Thời tiết
+            </a>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 container mx-auto px-4 py-8 sm:py-12">
+      <div class="max-w-6xl mx-auto">
+        <!-- Page Title -->
+        <div class="text-center mb-8">
+          <div class="text-5xl mb-4">🌤️</div>
+          <h1 class="text-3xl sm:text-4xl font-bold text-gray-800 mb-3">
+            Thời tiết Nông nghiệp
+          </h1>
+          <p class="text-gray-600">Dự báo thời tiết và lời khuyên canh tác</p>
+        </div>
+
+        <!-- Search Form -->
+        <div
+          class="bg-white rounded-2xl shadow-xl p-6 sm:p-8 mb-6"
+          x-data="{ 
+                     location: 'Ho Chi Minh',
+                     weatherData: null,
+                     forecastData: null,
+                     farmingAdvice: null,
+                     isLoading: false,
+                     error: null,
+                     
+                     async searchWeather() {
+                         if (!this.location.trim()) return;
+                         
+                         this.isLoading = true;
+                         this.error = null;
+                         this.weatherData = null;
+                         this.forecastData = null;
+                         
+                         try {
+                             const formData = new FormData();
+                             formData.append('location', this.location);
+                             
+                             const response = await fetch('/api/v1/weather', {
+                                 method: 'POST',
+                                 body: formData
+                             });
+                             
+                             const data = await response.json();
+                             
+                             if (data.error) {
+                                 this.error = data.error;
+                             } else {
+                                 this.weatherData = data.current;
+                                 this.forecastData = data.forecast;
+                                 this.farmingAdvice = data.farming_advice;
+                             }
+                         } catch (err) {
+                             this.error = 'Không thể kết nối đến dịch vụ thời tiết. Vui lòng thử lại.';
+                         } finally {
+                             this.isLoading = false;
+                         }
+                     },
+                     
+                     getWeatherEmoji(condition) {
+                         const lowerCondition = condition.toLowerCase();
+                         if (lowerCondition.includes('rain')) return '🌧️';
+                         if (lowerCondition.includes('cloud')) return '☁️';
+                         if (lowerCondition.includes('clear') || lowerCondition.includes('sun')) return '☀️';
+                         if (lowerCondition.includes('storm')) return '⛈️';
+                         if (lowerCondition.includes('snow')) return '❄️';
+                         return '🌤️';
+                     },
+                     
+                     quickSearch(city) {
+                         this.location = city;
+                         this.searchWeather();
+                     }
+                 }"
+          x-init="searchWeather()"
+        >
+          <form
+            @submit.prevent="searchWeather"
+            class="flex flex-col sm:flex-row gap-3"
+          >
+            <input
+              type="text"
+              x-model="location"
+              placeholder="Nhập tên thành phố (VD: Ha Noi, Ho Chi Minh, Da Nang)"
+              class="flex-1 px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all duration-200"
+            />
+            <button
+              type="submit"
+              :disabled="isLoading"
+              :class="isLoading ? 'opacity-50 cursor-not-allowed' : ''"
+              class="px-8 py-3 bg-gradient-to-r from-blue-500 to-cyan-600 text-white font-semibold rounded-xl hover:from-blue-600 hover:to-cyan-700 transition-all duration-200 shadow-lg hover:shadow-xl flex items-center justify-center space-x-2"
+            >
+              <svg
+                class="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                />
+              </svg>
+              <span x-text="isLoading ? 'Đang tải...' : 'Tra cứu'"></span>
+            </button>
+          </form>
+
+          <!-- Quick City Buttons -->
+          <div class="flex flex-wrap gap-2 mt-4">
+            <p class="text-sm text-gray-600 w-full mb-1">Thành phố phổ biến:</p>
+            <button
+              @click="quickSearch('Ha Noi')"
+              class="px-4 py-2 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors text-sm"
+            >
+              🏛️ Hà Nội
+            </button>
+            <button
+              @click="quickSearch('Ho Chi Minh')"
+              class="px-4 py-2 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors text-sm"
+            >
+              🏙️ TP. HCM
+            </button>
+            <button
+              @click="quickSearch('Da Nang')"
+              class="px-4 py-2 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors text-sm"
+            >
+              🌊 Đà Nẵng
+            </button>
+            <button
+              @click="quickSearch('Can Tho')"
+              class="px-4 py-2 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors text-sm"
+            >
+              🌾 Cần Thơ
+            </button>
+          </div>
+        </div>
+
+        <!-- Loading Indicator -->
+        <div x-show="isLoading" class="text-center py-12 fade-in">
+          <div class="inline-block p-6 bg-white rounded-2xl shadow-xl">
+            <div
+              class="w-16 h-16 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin mx-auto mb-4"
+            ></div>
+            <p class="text-gray-600 font-medium">
+              Đang tải dữ liệu thời tiết...
+            </p>
+          </div>
+        </div>
+
+        <!-- Error Message -->
+        <div
+          x-show="error && !isLoading"
+          class="bg-red-50 border-2 border-red-200 rounded-2xl p-6 text-center fade-in"
+        >
+          <div class="text-4xl mb-3">❌</div>
+          <p class="text-red-800 font-semibold mb-2">
+            Không thể lấy dữ liệu thời tiết
+          </p>
+          <p class="text-red-600 text-sm" x-text="error"></p>
+        </div>
+
+        <!-- Weather Display -->
+        <div x-show="weatherData && !isLoading" class="space-y-6 fade-in">
+          <!-- Current Weather Card -->
+          <div
+            class="bg-gradient-to-br from-blue-500 to-cyan-600 rounded-2xl shadow-2xl p-6 sm:p-8 text-white"
+          >
+            <div class="flex flex-col sm:flex-row items-center justify-between">
+              <div class="text-center sm:text-left mb-4 sm:mb-0">
+                <h2
+                  class="text-3xl font-bold mb-2"
+                  x-text="weatherData?.name || location"
+                ></h2>
+                <p
+                  class="text-blue-100 text-lg"
+                  x-text="weatherData?.description || ''"
+                ></p>
+              </div>
+              <div class="text-center">
+                <div
+                  class="text-7xl mb-2"
+                  x-text="getWeatherEmoji(weatherData?.description || '')"
+                ></div>
+                <div
+                  class="text-5xl font-bold"
+                  x-text="weatherData?.temp ? Math.round(weatherData.temp) + '°C' : '-'"
+                ></div>
+              </div>
+            </div>
+
+            <!-- Weather Details Grid -->
+            <div
+              class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6 pt-6 border-t border-blue-400/30"
+            >
+              <div class="text-center">
+                <div class="text-2xl mb-1">💧</div>
+                <p class="text-sm text-blue-100">Độ ẩm</p>
+                <p
+                  class="text-lg font-semibold"
+                  x-text="weatherData?.humidity ? weatherData.humidity + '%' : '-'"
+                ></p>
+              </div>
+              <div class="text-center">
+                <div class="text-2xl mb-1">💨</div>
+                <p class="text-sm text-blue-100">Gió</p>
+                <p
+                  class="text-lg font-semibold"
+                  x-text="weatherData?.wind_speed ? weatherData.wind_speed + ' m/s' : '-'"
+                ></p>
+              </div>
+              <div class="text-center">
+                <div class="text-2xl mb-1">🌡️</div>
+                <p class="text-sm text-blue-100">Cảm giác</p>
+                <p
+                  class="text-lg font-semibold"
+                  x-text="weatherData?.feels_like ? Math.round(weatherData.feels_like) + '°C' : '-'"
+                ></p>
+              </div>
+              <div class="text-center">
+                <div class="text-2xl mb-1">👁️</div>
+                <p class="text-sm text-blue-100">Tầm nhìn</p>
+                <p
+                  class="text-lg font-semibold"
+                  x-text="weatherData?.visibility ? (weatherData.visibility/1000).toFixed(1) + ' km' : '-'"
+                ></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Farming Advice Card -->
+          <div
+            x-show="farmingAdvice"
+            class="bg-white rounded-2xl shadow-xl p-6 sm:p-8"
+          >
+            <h3 class="text-2xl font-bold text-gray-800 mb-4 flex items-center">
+              <span class="text-3xl mr-3">🌾</span>
+              Lời khuyên canh tác
+            </h3>
+            <div class="space-y-4">
+              <template x-for="(advice, index) in farmingAdvice" :key="index">
+                <div
+                  class="flex items-start space-x-3 p-4 bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl border border-green-200"
+                >
+                  <span
+                    class="text-xl flex-shrink-0"
+                    x-text="advice.icon"
+                  ></span>
+                  <div>
+                    <p
+                      class="font-semibold text-gray-800 mb-1"
+                      x-text="advice.title"
+                    ></p>
+                    <p
+                      class="text-gray-600 text-sm"
+                      x-text="advice.description"
+                    ></p>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </div>
+
+          <!-- 5-Day Forecast -->
+          <div
+            x-show="forecastData && forecastData.length > 0"
+            class="bg-white rounded-2xl shadow-xl p-6 sm:p-8"
+          >
+            <h3 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+              <span class="text-3xl mr-3">📅</span>
+              Dự báo 5 ngày
+            </h3>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+              <template x-for="(day, index) in forecastData" :key="index">
+                <div
+                  class="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-xl p-4 text-center border border-blue-100 hover:shadow-lg transition-shadow"
+                >
+                  <p
+                    class="text-sm font-semibold text-gray-700 mb-2"
+                    x-text="day.date"
+                  ></p>
+                  <div
+                    class="text-4xl mb-2"
+                    x-text="getWeatherEmoji(day.description)"
+                  ></div>
+                  <p
+                    class="text-2xl font-bold text-gray-800 mb-1"
+                    x-text="Math.round(day.temp) + '°C'"
+                  ></p>
+                  <p class="text-xs text-gray-600" x-text="day.description"></p>
+                  <div class="mt-2 pt-2 border-t border-blue-200">
+                    <p class="text-xs text-gray-600">
+                      💧 <span x-text="day.humidity + '%'"></span>
+                    </p>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </div>
+
+          <!-- Tips Card -->
+          <div
+            class="bg-gradient-to-r from-yellow-50 to-orange-50 border-2 border-yellow-200 rounded-2xl p-6 sm:p-8"
+          >
+            <h3
+              class="text-xl font-bold text-yellow-800 mb-4 flex items-center"
+            >
+              <span class="text-2xl mr-2">💡</span>
+              Mẹo sử dụng thông tin thời tiết
+            </h3>
+            <ul class="space-y-2 text-yellow-800">
+              <li class="flex items-start">
+                <span class="mr-2">•</span>
+                <span
+                  >Kiểm tra thời tiết trước khi phun thuốc (tránh mưa trong
+                  6h)</span
+                >
+              </li>
+              <li class="flex items-start">
+                <span class="mr-2">•</span>
+                <span>Tưới nước nhiều hơn khi nhiệt độ > 35°C</span>
+              </li>
+              <li class="flex items-start">
+                <span class="mr-2">•</span>
+                <span>Che chắn cây non khi có nắng gắt hoặc mưa lớn</span>
+              </li>
+              <li class="flex items-start">
+                <span class="mr-2">•</span>
+                <span>Tăng cường thoát nước khi dự báo mưa nhiều ngày</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white/90 backdrop-blur-md shadow-lg mt-12">
+      <div class="container mx-auto px-4 py-6 text-center">
+        <p class="text-gray-600 text-sm">
+          © 2025 <span class="font-semibold text-green-600">Nông Trí AI</span> •
+          Thiết kế cho nông dân Việt Nam •
+          <a
+            href="mailto:support@nongtri.vn"
+            class="text-green-600 hover:text-green-700 font-medium hover:underline"
+          >
+            support@nongtri.vn
+          </a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

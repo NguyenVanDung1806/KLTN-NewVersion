@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+onnxruntime
+pillow
+torch
+torchvision
+jinja2
+python-multipart
+google-generativeai
+python-dotenv
+httpx

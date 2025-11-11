@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liên hệ - Nông Trí AI</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- HTMX -->
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    
+    <!-- Alpine.js -->
+    <script defer src="https://unpkg.com/alpinejs@3.13.3/dist/cdn.min.js"></script>
+    
+    <!-- Custom Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'green-primary': '#22c55e',
+                        'green-dark': '#166534',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-gradient-to-br from-green-50 via-emerald-50 to-teal-50 min-h-screen flex flex-col">
+    
+    <!-- Navigation Bar -->
+    <header class="bg-white/90 backdrop-blur-md shadow-lg sticky top-0 z-50" x-data="{ mobileMenuOpen: false }">
+        <nav class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <a href="/" class="flex items-center space-x-2 group">
+                    <span class="text-3xl group-hover:scale-110 transition-transform duration-200">🌱</span>
+                    <span class="text-xl sm:text-2xl font-bold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent">
+                        Nông Trí AI
+                    </span>
+                </a>
+                
+                <!-- Desktop Navigation -->
+                <div class="hidden md:flex items-center space-x-1">
+                    <a href="/guide" class="px-4 py-2 text-gray-700 hover:text-green-600 hover:bg-green-50 rounded-lg transition-all duration-200 font-medium">
+                        📖 Hướng dẫn
+                    </a>
+                    <a href="/contact" class="px-4 py-2 text-gray-700 hover:text-green-600 hover:bg-green-50 rounded-lg transition-all duration-200 font-medium">
+                        📞 Liên hệ
+                    </a>
+                    <a href="/sticktree" class="px-4 py-2 text-gray-700 hover:text-green-600 hover:bg-green-50 rounded-lg transition-all duration-200 font-medium">
+                        🌳 Khám phá
+                    </a>
+                    <a href="/blognews" class="px-4 py-2 text-gray-700 hover:text-green-600 hover:bg-green-50 rounded-lg transition-all duration-200 font-medium">
+                        📰 Tin tức
+                    </a>
+                </div>
+                
+                <!-- Mobile menu button -->
+                <button @click="mobileMenuOpen = !mobileMenuOpen" class="md:hidden p-2 rounded-lg hover:bg-green-50 transition-colors">
+                    <svg class="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path x-show="!mobileMenuOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                        <path x-show="mobileMenuOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <!-- Mobile Navigation -->
+            <div x-show="mobileMenuOpen" 
+                 x-transition:enter="transition ease-out duration-200"
+                 x-transition:enter-start="opacity-0 transform -translate-y-2"
+                 x-transition:enter-end="opacity-100 transform translate-y-0"
+                 x-transition:leave="transition ease-in duration-150"
+                 x-transition:leave-start="opacity-100 transform translate-y-0"
+                 x-transition:leave-end="opacity-0 transform -translate-y-2"
+                 class="md:hidden pb-4">
+                <div class="flex flex-col space-y-2">
+                    <a href="/guide" class="px-4 py-3 text-gray-700 hover:bg-green-50 rounded-lg transition-colors font-medium">
+                        📖 Hướng dẫn
+                    </a>
+                    <a href="/contact" class="px-4 py-3 text-gray-700 hover:bg-green-50 rounded-lg transition-colors font-medium">
+                        📞 Liên hệ
+                    </a>
+                    <a href="/sticktree" class="px-4 py-3 text-gray-700 hover:bg-green-50 rounded-lg transition-colors font-medium">
+                        🌳 Khám phá
+                    </a>
+                    <a href="/blognews" class="px-4 py-3 text-gray-700 hover:bg-green-50 rounded-lg transition-colors font-medium">
+                        📰 Tin tức
+                    </a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 container mx-auto px-4 py-8 sm:py-12">
+        <div class="max-w-4xl mx-auto">
+            
+            <!-- Page Title -->
+            <div class="text-center mb-8">
+                <div class="text-5xl mb-4">📞</div>
+                <h1 class="text-3xl sm:text-4xl font-bold text-gray-800 mb-3">
+                    Liên hệ hỗ trợ
+                </h1>
+                <p class="text-gray-600">
+                    Chúng tôi luôn sẵn sàng hỗ trợ bạn 24/7
+                </p>
+            </div>
+
+            <!-- Content Card -->
+            <div class="bg-white rounded-2xl shadow-xl p-6 sm:p-8 lg:p-10 space-y-8">
+                
+                <!-- Contact Info -->
+                <div class="grid md:grid-cols-2 gap-6">
+                    
+                    <!-- Company Info -->
+                    <div class="space-y-4">
+                        <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                            <span class="text-2xl mr-2">🏢</span>
+                            Thông tin công ty
+                        </h2>
+                        <div class="space-y-3 text-gray-600">
+                            <div class="flex items-start space-x-3">
+                                <span class="text-xl">🏷️</span>
+                                <div>
+                                    <p class="font-semibold text-gray-800">Nông Trí AI</p>
+                                    <p class="text-sm">Agricultural Technology Solutions</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start space-x-3">
+                                <span class="text-xl">📍</span>
+                                <div>
+                                    <p class="font-semibold text-gray-800">Địa chỉ</p>
+                                    <p class="text-sm">123 Đường Xanh, Q. Nông Nghiệp<br>TP. Hồ Chí Minh, Việt Nam</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start space-x-3">
+                                <span class="text-xl">📞</span>
+                                <div>
+                                    <p class="font-semibold text-gray-800">Điện thoại</p>
+                                    <a href="tel:02812345678" class="text-sm text-green-600 hover:text-green-700 hover:underline">
+                                        028 1234 5678
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="flex items-start space-x-3">
+                                <span class="text-xl">📧</span>
+                                <div>
+                                    <p class="font-semibold text-gray-800">Email</p>
+                                    <a href="mailto:support@nongtri.vn" class="text-sm text-green-600 hover:text-green-700 hover:underline">
+                                        support@nongtri.vn
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Contact -->
+                    <div class="space-y-4">
+                        <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                            <span class="text-2xl mr-2">💬</span>
+                            Liên hệ nhanh
+                        </h2>
+                        <div class="space-y-3">
+                            <a href="mailto:support@nongtri.vn?subject=Yêu cầu hỗ trợ" 
+                               class="block p-4 bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-200 rounded-xl hover:shadow-lg transition-all duration-200">
+                                <div class="flex items-center space-x-3">
+                                    <span class="text-2xl">✉️</span>
+                                    <div>
+                                        <p class="font-semibold text-gray-800">Gửi email</p>
+                                        <p class="text-sm text-gray-600">Phản hồi trong 24h</p>
+                                    </div>
+                                </div>
+                            </a>
+                            
+                            <a href="tel:02812345678" 
+                               class="block p-4 bg-gradient-to-r from-blue-50 to-cyan-50 border-2 border-blue-200 rounded-xl hover:shadow-lg transition-all duration-200">
+                                <div class="flex items-center space-x-3">
+                                    <span class="text-2xl">📞</span>
+                                    <div>
+                                        <p class="font-semibold text-gray-800">Gọi hotline</p>
+                                        <p class="text-sm text-gray-600">8:00 - 22:00 hàng ngày</p>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+
+                <hr class="border-gray-200">
+
+                <!-- Contact Form -->
+                <div>
+                    <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                        <span class="text-2xl mr-2">📝</span>
+                        Gửi tin nhắn cho chúng tôi
+                    </h2>
+                    <form action="mailto:support@nongtri.vn" method="post" enctype="text/plain" class="space-y-4">
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <label for="name" class="block text-sm font-semibold text-gray-700 mb-2">
+                                    Họ và tên
+                                </label>
+                                <input type="text" 
+                                       id="name" 
+                                       name="name" 
+                                       required
+                                       placeholder="Nguyễn Văn A"
+                                       class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-green-500 focus:ring-2 focus:ring-green-200 transition-all duration-200">
+                            </div>
+                            <div>
+                                <label for="email" class="block text-sm font-semibold text-gray-700 mb-2">
+                                    Email
+                                </label>
+                                <input type="email" 
+                                       id="email" 
+                                       name="email" 
+                                       required
+                                       placeholder="email@example.com"
+                                       class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-green-500 focus:ring-2 focus:ring-green-200 transition-all duration-200">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="subject" class="block text-sm font-semibold text-gray-700 mb-2">
+                                Chủ đề
+                            </label>
+                            <input type="text" 
+                                   id="subject" 
+                                   name="subject" 
+                                   required
+                                   placeholder="Yêu cầu hỗ trợ về..."
+                                   class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-green-500 focus:ring-2 focus:ring-green-200 transition-all duration-200">
+                        </div>
+                        <div>
+                            <label for="message" class="block text-sm font-semibold text-gray-700 mb-2">
+                                Nội dung
+                            </label>
+                            <textarea id="message" 
+                                      name="message" 
+                                      rows="6" 
+                                      required
+                                      placeholder="Mô tả chi tiết vấn đề của bạn..."
+                                      class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-green-500 focus:ring-2 focus:ring-green-200 transition-all duration-200 resize-none"></textarea>
+                        </div>
+                        <button type="submit" 
+                                class="w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-bold py-4 px-6 rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-center space-x-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                            </svg>
+                            <span>Gửi tin nhắn</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- FAQ Hint -->
+                <div class="bg-blue-50 border-2 border-blue-200 rounded-xl p-6">
+                    <h3 class="text-lg font-bold text-blue-800 mb-3 flex items-center">
+                        <span class="text-2xl mr-2">💡</span>
+                        Câu hỏi thường gặp
+                    </h3>
+                    <p class="text-blue-800 mb-3">
+                        Trước khi liên hệ, bạn có thể tìm câu trả lời nhanh trong trang 
+                        <a href="/guide" class="font-semibold underline hover:text-blue-900">Hướng dẫn</a>.
+                    </p>
+                    <p class="text-sm text-blue-700">
+                        Các vấn đề về chẩn đoán bệnh, cách sử dụng, và mẹo vặt đã được giải đáp chi tiết.
+                    </p>
+                </div>
+
+                <!-- Back Button -->
+                <div class="text-center pt-4">
+                    <a href="/" class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-green-500 to-emerald-600 text-white font-semibold rounded-xl hover:from-green-600 hover:to-emerald-700 transition-all duration-200 shadow-lg hover:shadow-xl">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                        </svg>
+                        Quay lại trang chủ
+                    </a>
+                </div>
+
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white/90 backdrop-blur-md shadow-lg mt-12">
+        <div class="container mx-auto px-4 py-6 text-center">
+            <p class="text-gray-600 text-sm">
+                © 2025 <span class="font-semibold text-green-600">Nông Trí AI</span> • 
+                Thiết kế cho nông dân Việt Nam • 
+                <a href="mailto:support@nongtri.vn" class="text-green-600 hover:text-green-700 font-medium hover:underline">
+                    support@nongtri.vn
+                </a>
+            </p>
+        </div>
+    </footer>
+
+</body>
+</html>

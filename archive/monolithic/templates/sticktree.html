@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Khám phá bệnh cây - Nông Trí AI</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Alpine.js -->
+    <script defer src="https://unpkg.com/alpinejs@3.13.3/dist/cdn.min.js"></script>
+    
+    <!-- Custom Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'green-primary': '#22c55e',
+                        'green-dark': '#166534',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+    </style>
+</head>
+
+<body class="bg-gradient-to-br from-green-50 via-emerald-50 to-teal-50 min-h-screen flex flex-col">
+    
+    <!-- Navigation Bar -->
+    <header class="bg-white/90 backdrop-blur-md shadow-lg sticky top-0 z-50" x-data="{ mobileMenuOpen: false }">
+        <nav class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <a href="/" class="flex items-center space-x-2 group">
+                    <span class="text-3xl group-hover:scale-110 transition-transform duration-200">🌱</span>
+                    <span class="text-xl sm:text-2xl font-bold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent">
+                        Nông Trí AI
+                    </span>
+                </a>
+                
+                <!-- Desktop Navigation -->
+                <div class="hidden md:flex items-center space-x-1">
+                    <a href="/guide" class="px-4 py-2 text-gray-700 hover:text-green-600 hover:bg-green-50 rounded-lg transition-all duration-200 font-medium">
+                        📖 Hướng dẫn
+                    </a>
+                    <a href="/contact" class="px-4 py-2 text-gray-700 hover:text-green-600 hover:bg-green-50 rounded-lg transition-all duration-200 font-medium">
+                        📞 Liên hệ
+                    </a>
+                    <a href="/sticktree" class="px-4 py-2 text-green-600 bg-green-50 rounded-lg font-medium">
+                        🌳 Khám phá
+                    </a>
+                    <a href="/blognews" class="px-4 py-2 text-gray-700 hover:text-green-600 hover:bg-green-50 rounded-lg transition-all duration-200 font-medium">
+                        📰 Tin tức
+                    </a>
+                    <a href="/chatbot" class="px-4 py-2 text-gray-700 hover:text-green-600 hover:bg-green-50 rounded-lg transition-all duration-200 font-medium">
+                        🤖 Chatbot
+                    </a>
+                    <a href="/weather" class="px-4 py-2 text-gray-700 hover:text-green-600 hover:bg-green-50 rounded-lg transition-all duration-200 font-medium">
+                        🌤️ Thời tiết
+                    </a>
+                </div>
+                
+                <!-- Mobile menu button -->
+                <button @click="mobileMenuOpen = !mobileMenuOpen" class="md:hidden p-2 rounded-lg hover:bg-green-50 transition-colors">
+                    <svg class="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path x-show="!mobileMenuOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                        <path x-show="mobileMenuOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <!-- Mobile Navigation -->
+            <div x-show="mobileMenuOpen" 
+                 x-transition:enter="transition ease-out duration-200"
+                 x-transition:enter-start="opacity-0 transform -translate-y-2"
+                 x-transition:enter-end="opacity-100 transform translate-y-0"
+                 x-transition:leave="transition ease-in duration-150"
+                 x-transition:leave-start="opacity-100 transform translate-y-0"
+                 x-transition:leave-end="opacity-0 transform -translate-y-2"
+                 class="md:hidden pb-4">
+                <div class="flex flex-col space-y-2">
+                    <a href="/guide" class="px-4 py-3 text-gray-700 hover:bg-green-50 rounded-lg transition-colors font-medium">
+                        📖 Hướng dẫn
+                    </a>
+                    <a href="/contact" class="px-4 py-3 text-gray-700 hover:bg-green-50 rounded-lg transition-colors font-medium">
+                        📞 Liên hệ
+                    </a>
+                    <a href="/sticktree" class="px-4 py-3 text-green-600 bg-green-50 rounded-lg font-medium">
+                        🌳 Khám phá
+                    </a>
+                    <a href="/blognews" class="px-4 py-3 text-gray-700 hover:bg-green-50 rounded-lg transition-colors font-medium">
+                        📰 Tin tức
+                    </a>
+                    <a href="/chatbot" class="px-4 py-3 text-gray-700 hover:bg-green-50 rounded-lg transition-colors font-medium">
+                        🤖 Chatbot
+                    </a>
+                    <a href="/weather" class="px-4 py-3 text-gray-700 hover:bg-green-50 rounded-lg transition-colors font-medium">
+                        🌤️ Thời tiết
+                    </a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 container mx-auto px-4 py-8 sm:py-12">
+        <div class="max-w-5xl mx-auto">
+            
+            <!-- Page Title -->
+            <div class="text-center mb-8 fade-in">
+                <div class="text-5xl mb-4">🌱</div>
+                <h1 class="text-3xl sm:text-4xl font-bold text-gray-800 mb-3">
+                    Khám phá bệnh cây & Biện pháp phòng trừ
+                </h1>
+                <p class="text-gray-600">
+                    Tổng hợp các bệnh phổ biến và cách phòng trừ hiệu quả
+                </p>
+            </div>
+
+            <!-- Disease Cards -->
+            <div class="space-y-6">
+                
+                <!-- Disease 1 -->
+                <div class="bg-white rounded-2xl shadow-xl p-6 sm:p-8 fade-in hover:shadow-2xl transition-shadow duration-300">
+                    <h2 class="text-2xl font-bold text-green-700 mb-4 flex items-center">
+                        <span class="text-3xl mr-3">🍂</span>
+                        1. Bệnh héo rũ
+                    </h2>
+                    <div class="space-y-3">
+                        <p class="text-gray-700">
+                            <strong class="text-gray-900">Nguyên nhân:</strong> Nấm hoặc vi khuẩn trong đất gây thối rễ, làm cây héo dù đất vẫn ẩm.
+                        </p>
+                        <div>
+                            <p class="font-semibold text-gray-900 mb-2">Biện pháp phòng trừ:</p>
+                            <ul class="list-disc list-inside space-y-1 text-gray-700 ml-4">
+                                <li>Cải thiện hệ thống thoát nước để tránh ngập úng.</li>
+                                <li>Sử dụng giống cây kháng bệnh.</li>
+                                <li>Xử lý đất bằng vôi hoặc chế phẩm sinh học trước khi trồng.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Disease 2 -->
+                <div class="bg-white rounded-2xl shadow-xl p-6 sm:p-8 fade-in hover:shadow-2xl transition-shadow duration-300">
+                    <h2 class="text-2xl font-bold text-green-700 mb-4 flex items-center">
+                        <span class="text-3xl mr-3">🍃</span>
+                        2. Bệnh đốm lá
+                    </h2>
+                    <div class="space-y-3">
+                        <p class="text-gray-700">
+                            <strong class="text-gray-900">Nguyên nhân:</strong> Nấm <em>Cercospora</em> spp., <em>Alternaria</em> spp. gây đốm nâu hoặc đen trên lá.
+                        </p>
+                        <div>
+                            <p class="font-semibold text-gray-900 mb-2">Biện pháp phòng trừ:</p>
+                            <ul class="list-disc list-inside space-y-1 text-gray-700 ml-4">
+                                <li>Loại bỏ và tiêu hủy lá bệnh.</li>
+                                <li>Phun thuốc chứa Copper Oxychloride hoặc Mancozeb.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Disease 3 -->
+                <div class="bg-white rounded-2xl shadow-xl p-6 sm:p-8 fade-in hover:shadow-2xl transition-shadow duration-300">
+                    <h2 class="text-2xl font-bold text-green-700 mb-4 flex items-center">
+                        <span class="text-3xl mr-3">🦠</span>
+                        3. Bệnh thán thư
+                    </h2>
+                    <div class="space-y-3">
+                        <p class="text-gray-700">
+                            <strong class="text-gray-900">Nguyên nhân:</strong> Nấm <em>Colletotrichum</em> spp. gây hại lá, cành và quả.
+                        </p>
+                        <div>
+                            <p class="font-semibold text-gray-900 mb-2">Biện pháp phòng trừ:</p>
+                            <ul class="list-disc list-inside space-y-1 text-gray-700 ml-4">
+                                <li>Vệ sinh đồng ruộng; cắt tỉa thông thoáng.</li>
+                                <li>Phun thuốc trừ nấm như Mancozeb hoặc Chlorothalonil.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Disease 4 -->
+                <div class="bg-white rounded-2xl shadow-xl p-6 sm:p-8 fade-in hover:shadow-2xl transition-shadow duration-300">
+                    <h2 class="text-2xl font-bold text-green-700 mb-4 flex items-center">
+                        <span class="text-3xl mr-3">❄️</span>
+                        4. Bệnh phấn trắng
+                    </h2>
+                    <div class="space-y-3">
+                        <p class="text-gray-700">
+                            <strong class="text-gray-900">Nguyên nhân:</strong> Nấm <em>Leveillula taurica</em> phát triển trong điều kiện ẩm ướt.
+                        </p>
+                        <div>
+                            <p class="font-semibold text-gray-900 mb-2">Biện pháp phòng trừ:</p>
+                            <ul class="list-disc list-inside space-y-1 text-gray-700 ml-4">
+                                <li>Giữ vườn thông thoáng; không trồng quá dày.</li>
+                                <li>Phun thuốc gốc lưu huỳnh hoặc chế phẩm sinh học chứa <em>Bacillus subtilis</em>.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Disease 5 -->
+                <div class="bg-white rounded-2xl shadow-xl p-6 sm:p-8 fade-in hover:shadow-2xl transition-shadow duration-300">
+                    <h2 class="text-2xl font-bold text-green-700 mb-4 flex items-center">
+                        <span class="text-3xl mr-3">🍊</span>
+                        5. Bệnh vàng lá Greening (cây có múi)
+                    </h2>
+                    <div class="space-y-3">
+                        <p class="text-gray-700">
+                            <strong class="text-gray-900">Nguyên nhân:</strong> Vi khuẩn <em>Candidatus Liberibacter asiaticus</em> lây qua rầy chổng cánh.
+                        </p>
+                        <div>
+                            <p class="font-semibold text-gray-900 mb-2">Biện pháp phòng trừ:</p>
+                            <ul class="list-disc list-inside space-y-1 text-gray-700 ml-4">
+                                <li>Sử dụng cây giống sạch bệnh.</li>
+                                <li>Kiểm soát rầy bằng thuốc hoặc bẫy dính.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Disease 6 -->
+                <div class="bg-white rounded-2xl shadow-xl p-6 sm:p-8 fade-in hover:shadow-2xl transition-shadow duration-300">
+                    <h2 class="text-2xl font-bold text-green-700 mb-4 flex items-center">
+                        <span class="text-3xl mr-3">🌿</span>
+                        6. Bệnh thối rễ đen
+                    </h2>
+                    <div class="space-y-3">
+                        <p class="text-gray-700">
+                            <strong class="text-gray-900">Nguyên nhân:</strong> Nấm <em>Thielaviopsis basicola</em> gây thối rễ.
+                        </p>
+                        <div>
+                            <p class="font-semibold text-gray-900 mb-2">Biện pháp phòng trừ:</p>
+                            <ul class="list-disc list-inside space-y-1 text-gray-700 ml-4">
+                                <li>Cải thiện thoát nước; tránh đất quá ẩm.</li>
+                                <li>Phun thuốc trừ nấm phù hợp.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Disease 7 -->
+                <div class="bg-white rounded-2xl shadow-xl p-6 sm:p-8 fade-in hover:shadow-2xl transition-shadow duration-300">
+                    <h2 class="text-2xl font-bold text-green-700 mb-4 flex items-center">
+                        <span class="text-3xl mr-3">🩹</span>
+                        7. Bệnh nứt thân, xì mủ
+                    </h2>
+                    <div class="space-y-3">
+                        <p class="text-gray-700">
+                            <strong class="text-gray-900">Nguyên nhân:</strong> Vi khuẩn <em>Xanthomonas axonopodis</em> pv. citri.
+                        </p>
+                        <div>
+                            <p class="font-semibold text-gray-900 mb-2">Biện pháp phòng trừ:</p>
+                            <ul class="list-disc list-inside space-y-1 text-gray-700 ml-4">
+                                <li>Cắt bỏ cành bệnh; tiêu hủy.</li>
+                                <li>Phun thuốc chứa đồng hoặc chế phẩm sinh học.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Disease 8 -->
+                <div class="bg-white rounded-2xl shadow-xl p-6 sm:p-8 fade-in hover:shadow-2xl transition-shadow duration-300">
+                    <h2 class="text-2xl font-bold text-green-700 mb-4 flex items-center">
+                        <span class="text-3xl mr-3">🌫️</span>
+                        8. Bệnh mốc xám
+                    </h2>
+                    <div class="space-y-3">
+                        <p class="text-gray-700">
+                            <strong class="text-gray-900">Nguyên nhân:</strong> Nấm <em>Botrytis cinerea</em> gây thối hoa và quả.
+                        </p>
+                        <div>
+                            <p class="font-semibold text-gray-900 mb-2">Biện pháp phòng trừ:</p>
+                            <ul class="list-disc list-inside space-y-1 text-gray-700 ml-4">
+                                <li>Giữ vườn thông thoáng; tránh tưới lên hoa/quả.</li>
+                                <li>Phun thuốc trừ nấm kịp thời.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Disease 9 -->
+                <div class="bg-white rounded-2xl shadow-xl p-6 sm:p-8 fade-in hover:shadow-2xl transition-shadow duration-300">
+                    <h2 class="text-2xl font-bold text-green-700 mb-4 flex items-center">
+                        <span class="text-3xl mr-3">🐛</span>
+                        9. Bệnh xoăn lá do virus
+                    </h2>
+                    <div class="space-y-3">
+                        <p class="text-gray-700">
+                            <strong class="text-gray-900">Nguyên nhân:</strong> Virus lây qua bọ phấn, rệp.
+                        </p>
+                        <div>
+                            <p class="font-semibold text-gray-900 mb-2">Biện pháp phòng trừ:</p>
+                            <ul class="list-disc list-inside space-y-1 text-gray-700 ml-4">
+                                <li>Kiểm soát côn trùng truyền bệnh (lưới chắn, phun thuốc).</li>
+                                <li>Trồng giống kháng virus (nếu có).</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Disease 10 -->
+                <div class="bg-white rounded-2xl shadow-xl p-6 sm:p-8 fade-in hover:shadow-2xl transition-shadow duration-300">
+                    <h2 class="text-2xl font-bold text-green-700 mb-4 flex items-center">
+                        <span class="text-3xl mr-3">🌾</span>
+                        10. Bệnh đạo ôn hại lúa
+                    </h2>
+                    <div class="space-y-3">
+                        <p class="text-gray-700">
+                            <strong class="text-gray-900">Nguyên nhân:</strong> Nấm <em>Pyricularia oryzae</em> hại lá, cổ bông, hạt lúa.
+                        </p>
+                        <div>
+                            <p class="font-semibold text-gray-900 mb-2">Biện pháp phòng trừ:</p>
+                            <ul class="list-disc list-inside space-y-1 text-gray-700 ml-4">
+                                <li>Dùng giống lúa kháng bệnh.</li>
+                                <li>Bón phân cân đối, hạn chế đạm.</li>
+                                <li>Phun thuốc trừ nấm kịp thời.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Back to Home -->
+            <div class="mt-12 text-center">
+                <a href="/" class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-green-500 to-emerald-600 text-white font-semibold rounded-xl hover:from-green-600 hover:to-emerald-700 transition-all duration-200 shadow-lg hover:shadow-xl">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                    </svg>
+                    Quay lại Trang chủ
+                </a>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white/90 backdrop-blur-md shadow-lg mt-12">
+        <div class="container mx-auto px-4 py-6 text-center">
+            <p class="text-gray-600 text-sm">
+                © 2025 <span class="font-semibold text-green-600">Nông Trí AI</span> • 
+                Thiết kế cho nông dân Việt Nam • 
+                <a href="mailto:support@nongtri.vn" class="text-green-600 hover:text-green-700 font-medium hover:underline">
+                    support@nongtri.vn
+                </a>
+            </p>
+        </div>
+    </footer>
+
+</body>
+</html>

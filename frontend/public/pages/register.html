@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng ký - Nông Trí AI</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Alpine.js -->
+    <script defer src="https://unpkg.com/alpinejs@3.13.3/dist/cdn.min.js"></script>
+    
+    <!-- Auth utilities -->
+    <script src="/js/auth.js"></script>
+</head>
+<body class="bg-gradient-to-br from-green-50 via-emerald-50 to-teal-50 min-h-screen flex items-center justify-center p-4">
+    
+    <div class="w-full max-w-md" x-data="{
+        email: '',
+        username: '',
+        password: '',
+        confirmPassword: '',
+        fullName: '',
+        phone: '',
+        isLoading: false,
+        error: null,
+        
+        async handleRegister() {
+            // Validate inputs
+            if (!this.email || !this.username || !this.password) {
+                this.error = 'Vui lòng nhập đầy đủ thông tin bắt buộc';
+                return;
+            }
+            
+            // Check password match
+            if (this.password !== this.confirmPassword) {
+                this.error = 'Mật khẩu xác nhận không khớp';
+                return;
+            }
+            
+            // Check password length
+            if (this.password.length < 6) {
+                this.error = 'Mật khẩu phải có ít nhất 6 ký tự';
+                return;
+            }
+            
+            // Check password max length (bcrypt limit)
+            if (this.password.length > 72) {
+                this.error = 'Mật khẩu không được dài quá 72 ký tự';
+                return;
+            }
+            
+            // Check username format
+            if (!/^[a-zA-Z0-9_]+$/.test(this.username)) {
+                this.error = 'Tên đăng nhập chỉ được chứa chữ cái, số và dấu gạch dưới';
+                return;
+            }
+            
+            this.isLoading = true;
+            this.error = null;
+            
+            try {
+                const result = await Auth.register(
+                    this.email,
+                    this.username,
+                    this.password,
+                    this.fullName || null,
+                    this.phone || null
+                );
+                
+                if (result.success) {
+                    // Redirect to home page
+                    window.location.href = '/';
+                } else {
+                    this.error = result.error || 'Đăng ký thất bại';
+                }
+            } catch (err) {
+                this.error = 'Lỗi kết nối đến server';
+            } finally {
+                this.isLoading = false;
+            }
+        }
+    }">
+        
+        <!-- Register Card -->
+        <div class="bg-white rounded-2xl shadow-2xl p-8 max-h-[90vh] overflow-y-auto">
+            <!-- Logo & Title -->
+            <div class="text-center mb-6">
+                <div class="inline-block p-4 bg-gradient-to-br from-green-400 to-emerald-500 rounded-2xl mb-4">
+                    <span class="text-5xl">🌱</span>
+                </div>
+                <h1 class="text-3xl font-bold text-gray-800 mb-2">Đăng ký</h1>
+                <p class="text-gray-600">Tạo tài khoản Nông Trí AI</p>
+            </div>
+
+            <!-- Error Message -->
+            <div x-show="error" 
+                 x-transition
+                 class="mb-4 p-4 bg-red-50 border-l-4 border-red-500 rounded-lg">
+                <div class="flex items-center">
+                    <span class="text-red-600 mr-2">⚠️</span>
+                    <p class="text-red-800 text-sm" x-text="error"></p>
+                </div>
+            </div>
+
+            <!-- Register Form -->
+            <form @submit.prevent="handleRegister" class="space-y-4">
+                
+                <!-- Email Input -->
+                <div>
+                    <label for="email" class="block text-sm font-semibold text-gray-700 mb-1">
+                        Email <span class="text-red-500">*</span>
+                    </label>
+                    <input 
+                        type="email" 
+                        id="email"
+                        x-model="email"
+                        required
+                        placeholder="your@email.com"
+                        class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-green-500 focus:ring-2 focus:ring-green-200 transition-all duration-200"
+                    >
+                </div>
+
+                <!-- Username Input -->
+                <div>
+                    <label for="username" class="block text-sm font-semibold text-gray-700 mb-1">
+                        Tên đăng nhập <span class="text-red-500">*</span>
+                    </label>
+                    <input 
+                        type="text" 
+                        id="username"
+                        x-model="username"
+                        required
+                        placeholder="username123"
+                        pattern="[a-zA-Z0-9_]+"
+                        class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-green-500 focus:ring-2 focus:ring-green-200 transition-all duration-200"
+                    >
+                    <p class="text-xs text-gray-500 mt-1">Chỉ chữ cái, số và dấu gạch dưới</p>
+                </div>
+
+                <!-- Full Name Input -->
+                <div>
+                    <label for="fullName" class="block text-sm font-semibold text-gray-700 mb-1">
+                        Họ và tên
+                    </label>
+                    <input 
+                        type="text" 
+                        id="fullName"
+                        x-model="fullName"
+                        placeholder="Nguyễn Văn A"
+                        class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-green-500 focus:ring-2 focus:ring-green-200 transition-all duration-200"
+                    >
+                </div>
+
+                <!-- Phone Input -->
+                <div>
+                    <label for="phone" class="block text-sm font-semibold text-gray-700 mb-1">
+                        Số điện thoại
+                    </label>
+                    <input 
+                        type="tel" 
+                        id="phone"
+                        x-model="phone"
+                        placeholder="0123456789"
+                        class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-green-500 focus:ring-2 focus:ring-green-200 transition-all duration-200"
+                    >
+                </div>
+
+                <!-- Password Input -->
+                <div>
+                    <label for="password" class="block text-sm font-semibold text-gray-700 mb-1">
+                        Mật khẩu <span class="text-red-500">*</span>
+                    </label>
+                    <input 
+                        type="password" 
+                        id="password"
+                        x-model="password"
+                        required
+                        minlength="6"
+                        placeholder="••••••••"
+                        class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-green-500 focus:ring-2 focus:ring-green-200 transition-all duration-200"
+                    >
+                    <p class="text-xs text-gray-500 mt-1">Tối thiểu 6 ký tự</p>
+                </div>
+
+                <!-- Confirm Password Input -->
+                <div>
+                    <label for="confirmPassword" class="block text-sm font-semibold text-gray-700 mb-1">
+                        Xác nhận mật khẩu <span class="text-red-500">*</span>
+                    </label>
+                    <input 
+                        type="password" 
+                        id="confirmPassword"
+                        x-model="confirmPassword"
+                        required
+                        placeholder="••••••••"
+                        class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-green-500 focus:ring-2 focus:ring-green-200 transition-all duration-200"
+                    >
+                </div>
+
+                <!-- Submit Button -->
+                <button 
+                    type="submit"
+                    :disabled="isLoading"
+                    :class="{ 'opacity-50 cursor-not-allowed': isLoading }"
+                    class="w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-bold py-4 px-6 rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-center space-x-2 mt-6"
+                >
+                    <span x-show="!isLoading">Đăng ký</span>
+                    <span x-show="isLoading" class="flex items-center">
+                        <svg class="animate-spin h-5 w-5 mr-2" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        Đang đăng ký...
+                    </span>
+                </button>
+            </form>
+
+            <!-- Divider -->
+            <div class="mt-6 text-center">
+                <div class="relative">
+                    <div class="absolute inset-0 flex items-center">
+                        <div class="w-full border-t border-gray-300"></div>
+                    </div>
+                    <div class="relative flex justify-center text-sm">
+                        <span class="px-4 bg-white text-gray-500">hoặc</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Login Link -->
+            <div class="mt-6 text-center">
+                <p class="text-gray-600">
+                    Đã có tài khoản? 
+                    <a href="/login" class="text-green-600 hover:text-green-700 font-semibold hover:underline">
+                        Đăng nhập
+                    </a>
+                </p>
+            </div>
+
+            <!-- Back to Home -->
+            <div class="mt-4 text-center">
+                <a href="/" class="text-gray-500 hover:text-gray-700 text-sm">
+                    ← Quay lại trang chủ
+                </a>
+            </div>
+        </div>
+
+        <!-- Footer Note -->
+        <p class="text-center text-gray-600 text-sm mt-6">
+            Bằng việc đăng ký, bạn đồng ý với 
+            <a href="#" class="text-green-600 hover:underline">Điều khoản dịch vụ</a>
+        </p>
+    </div>
+
+</body>
+</html>

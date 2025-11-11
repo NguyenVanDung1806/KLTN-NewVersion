@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kết quả chẩn đoán - Nông Trí AI</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- HTMX -->
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    
+    <!-- Alpine.js -->
+    <script defer src="https://unpkg.com/alpinejs@3.13.3/dist/cdn.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'green-primary': '#22c55e',
+                        'green-dark': '#166534',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .slide-in {
+            animation: slideIn 0.5s ease-out;
+        }
+    </style>
+</head>
+
+<body class="bg-gradient-to-br from-green-50 via-emerald-50 to-teal-50 min-h-screen">
+    
+    <!-- Navigation Bar -->
+    <header class="bg-white/90 backdrop-blur-md shadow-lg sticky top-0 z-50" x-data="{ mobileMenuOpen: false }">
+        <nav class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <a href="/" class="flex items-center space-x-2 group">
+                    <span class="text-3xl group-hover:scale-110 transition-transform duration-200">🌱</span>
+                    <span class="text-xl sm:text-2xl font-bold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent">
+                        Nông Trí AI
+                    </span>
+                </a>
+                
+                <div class="hidden md:flex items-center space-x-1">
+                    <a href="/guide" class="px-4 py-2 text-gray-700 hover:text-green-600 hover:bg-green-50 rounded-lg transition-all">
+                        📖 Hướng dẫn
+                    </a>
+                    <a href="/contact" class="px-4 py-2 text-gray-700 hover:text-green-600 hover:bg-green-50 rounded-lg transition-all">
+                        📞 Liên hệ
+                    </a>
+                    <a href="/sticktree" class="px-4 py-2 text-gray-700 hover:text-green-600 hover:bg-green-50 rounded-lg transition-all">
+                        🌳 Khám phá
+                    </a>
+                    <a href="/blognews" class="px-4 py-2 text-gray-700 hover:text-green-600 hover:bg-green-50 rounded-lg transition-all">
+                        📰 Tin tức
+                    </a>
+                </div>
+                
+                <button @click="mobileMenuOpen = !mobileMenuOpen" class="md:hidden p-2 rounded-lg hover:bg-green-50">
+                    <svg class="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path x-show="!mobileMenuOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                        <path x-show="mobileMenuOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <div x-show="mobileMenuOpen" 
+                 x-transition
+                 class="md:hidden pb-4">
+                <div class="flex flex-col space-y-2">
+                    <a href="/guide" class="px-4 py-3 text-gray-700 hover:bg-green-50 rounded-lg">📖 Hướng dẫn</a>
+                    <a href="/contact" class="px-4 py-3 text-gray-700 hover:bg-green-50 rounded-lg">📞 Liên hệ</a>
+                    <a href="/sticktree" class="px-4 py-3 text-gray-700 hover:bg-green-50 rounded-lg">🌳 Khám phá</a>
+                    <a href="/blognews" class="px-4 py-3 text-gray-700 hover:bg-green-50 rounded-lg">📰 Tin tức</a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8 max-w-5xl">
+        
+        {% if error %}
+        <!-- Error State -->
+        <div class="slide-in">
+            <div class="bg-white rounded-2xl shadow-2xl p-8 text-center max-w-2xl mx-auto">
+                <div class="text-6xl mb-4">⚠️</div>
+                <h2 class="text-2xl font-bold text-red-600 mb-3">Có lỗi xảy ra</h2>
+                <p class="text-gray-700 mb-6 bg-red-50 border border-red-200 rounded-lg p-4">{{ error }}</p>
+                <a href="/" class="inline-block px-8 py-3 bg-gradient-to-r from-green-500 to-emerald-600 text-white font-semibold rounded-xl hover:shadow-lg transform hover:-translate-y-0.5 transition-all">
+                    ← Quay lại trang chủ
+                </a>
+            </div>
+        </div>
+        
+        {% else %}
+        <!-- Success State - Diagnosis Results -->
+        <div class="space-y-6 slide-in">
+            
+            <!-- Header with Plant Type Badge -->
+            <div class="text-center mb-6">
+                <div class="inline-block bg-green-100 text-green-800 px-6 py-2 rounded-full text-sm font-semibold mb-3">
+                    🌿 {{ plant_type }}
+                </div>
+                <h1 class="text-3xl sm:text-4xl font-bold text-gray-800">Kết quả chẩn đoán</h1>
+            </div>
+
+            <!-- Main Result Card -->
+            <div class="bg-white rounded-2xl shadow-2xl overflow-hidden">
+                <div class="p-6 sm:p-8">
+                    
+                    <!-- Disease Name & Confidence -->
+                    <div class="mb-6">
+                        <h2 class="text-2xl sm:text-3xl font-bold text-gray-800 mb-4">
+                            🔬 {{ predicted_disease }}
+                        </h2>
+                        
+                        <!-- Confidence Bar -->
+                        <div class="mb-2">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-sm font-semibold text-gray-600">Độ tin cậy:</span>
+                                <span class="text-2xl font-bold text-green-600">{{ confidence }}%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-4 overflow-hidden">
+                                <div class="h-full rounded-full transition-all duration-1000 ease-out
+                                            {% if confidence >= 80 %}bg-gradient-to-r from-green-500 to-emerald-600
+                                            {% elif confidence >= 60 %}bg-gradient-to-r from-yellow-400 to-orange-500
+                                            {% else %}bg-gradient-to-r from-orange-500 to-red-500{% endif %}"
+                                     style="width: {{ confidence }}%">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Confidence Status -->
+                        <div class="mt-3">
+                            {% if confidence >= 80 %}
+                            <div class="flex items-center gap-2 text-green-700 bg-green-50 px-4 py-2 rounded-lg">
+                                <span class="text-xl">✅</span>
+                                <span class="font-medium">Độ tin cậy cao - Kết quả đáng tin cậy</span>
+                            </div>
+                            {% elif confidence >= 60 %}
+                            <div class="flex items-center gap-2 text-yellow-700 bg-yellow-50 px-4 py-2 rounded-lg">
+                                <span class="text-xl">⚠️</span>
+                                <span class="font-medium">Độ tin cậy trung bình - Nên xem xét thêm</span>
+                            </div>
+                            {% else %}
+                            <div class="flex items-center gap-2 text-orange-700 bg-orange-50 px-4 py-2 rounded-lg">
+                                <span class="text-xl">⚠️</span>
+                                <span class="font-medium">Độ tin cậy thấp - Nên chụp ảnh rõ hơn hoặc tham khảo chuyên gia</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+                        <button onclick="document.getElementById('chatbot-section').classList.remove('hidden'); document.getElementById('chatbot-section').scrollIntoView({behavior: 'smooth'});"
+                                class="flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-xl hover:shadow-lg transform hover:-translate-y-0.5 transition-all font-medium">
+                            <span class="text-xl">💬</span>
+                            <span>Tư vấn điều trị</span>
+                        </button>
+                        
+                        <a href="/" 
+                           class="flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-purple-500 to-purple-600 text-white rounded-xl hover:shadow-lg transform hover:-translate-y-0.5 transition-all font-medium">
+                            <span class="text-xl">🔄</span>
+                            <span>Chẩn đoán lại</span>
+                        </a>
+                        
+                        <button class="flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-green-500 to-green-600 text-white rounded-xl hover:shadow-lg transform hover:-translate-y-0.5 transition-all font-medium">
+                            <span class="text-xl">📤</span>
+                            <span>Chia sẻ</span>
+                        </button>
+                    </div>
+
+                    <!-- All Probabilities -->
+                    <div>
+                        <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
+                            <span class="text-2xl">📊</span>
+                            Chi tiết xác suất tất cả bệnh
+                        </h3>
+                        
+                        <div class="space-y-3">
+                            {% for label, pct in all_probabilities %}
+                            <div>
+                                <div class="flex justify-between items-center mb-1">
+                                    <span class="text-sm font-medium text-gray-700 truncate pr-2">{{ label }}</span>
+                                    <span class="text-sm font-bold text-gray-800">{{ pct }}%</span>
+                                </div>
+                                <div class="w-full bg-gray-100 rounded-full h-2 overflow-hidden">
+                                    <div class="h-full rounded-full transition-all duration-700
+                                                {% if loop.index0 == 0 %}bg-gradient-to-r from-green-500 to-emerald-600
+                                                {% else %}bg-gray-300{% endif %}"
+                                         style="width: {{ pct }}%">
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Chatbot Section (Hidden by default) -->
+            <div id="chatbot-section" class="hidden bg-white rounded-2xl shadow-2xl overflow-hidden">
+                
+                <!-- Chatbot Header -->
+                <div class="bg-gradient-to-r from-blue-500 to-blue-600 text-white p-4 flex justify-between items-center">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
+                            <span class="text-2xl">🤖</span>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg">Trợ Lý AI Nông Nghiệp</h3>
+                            <p class="text-xs text-blue-100">Tư vấn miễn phí • Hỗ trợ 24/7</p>
+                        </div>
+                    </div>
+                    <button onclick="document.getElementById('chatbot-section').classList.add('hidden')"
+                            class="text-white hover:bg-white/20 rounded-lg p-2 transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Chat Messages Area -->
+                <div id="chat-messages" class="h-96 overflow-y-auto p-4 bg-gradient-to-b from-gray-50 to-white">
+                    
+                    <!-- Initial AI Message (Auto-loaded via HTMX) -->
+                    <div class="flex gap-3 mb-4">
+                        <div class="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-white font-bold flex-shrink-0">
+                            AI
+                        </div>
+                        <div class="flex-1 bg-white rounded-2xl rounded-tl-none p-4 shadow-md border border-blue-100"
+                             hx-get="/api/v1/treatment?disease={{ predicted_disease }}&plant={{ plant_type }}&confidence={{ confidence }}"
+                             hx-trigger="load"
+                             hx-swap="innerHTML">
+                            <!-- Loading state -->
+                            <div class="flex items-center gap-3 text-gray-500">
+                                <div class="relative w-6 h-6">
+                                    <div class="absolute inset-0 border-2 border-gray-200 rounded-full"></div>
+                                    <div class="absolute inset-0 border-2 border-blue-500 rounded-full border-t-transparent animate-spin"></div>
+                                </div>
+                                <span class="text-sm">Đang tạo phác đồ điều trị...</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Chat Input (NOW ACTIVE!) -->
+                <div class="p-4 bg-white border-t border-gray-200">
+                    <!-- Quick Reply Buttons -->
+                    <div class="mb-3 flex flex-wrap gap-2">
+                        <button onclick="document.querySelector('input[name=chatmessage]').value='Thuốc này mua ở đâu?'; document.getElementById('chat-form').requestSubmit();"
+                                class="px-3 py-1.5 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition text-xs font-medium">
+                            🏪 Mua thuốc ở đâu?
+                        </button>
+                        <button onclick="document.querySelector('input[name=chatmessage]').value='Bao lâu thì khỏi bệnh?'; document.getElementById('chat-form').requestSubmit();"
+                                class="px-3 py-1.5 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition text-xs font-medium">
+                            ⏰ Bao lâu khỏi?
+                        </button>
+                        <button onclick="document.querySelector('input[name=chatmessage]').value='Có cách phòng ngừa không?'; document.getElementById('chat-form').requestSubmit();"
+                                class="px-3 py-1.5 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition text-xs font-medium">
+                            🛡️ Cách phòng ngừa?
+                        </button>
+                    </div>
+                    
+                    <!-- Chat Form -->
+                    <form id="chat-form"
+                          hx-post="/api/v1/chat"
+                          hx-target="#chat-messages"
+                          hx-swap="beforeend"
+                          hx-on::after-request="this.reset(); document.getElementById('chat-messages').scrollTop = document.getElementById('chat-messages').scrollHeight"
+                          class="flex gap-2">
+                        
+                        <input type="hidden" name="disease" value="{{ predicted_disease }}">
+                        <input type="hidden" name="plant" value="{{ plant_type }}">
+                        <input type="hidden" name="confidence" value="{{ confidence }}">
+                        
+                        <input type="text" 
+                               name="message"
+                               id="chatmessage"
+                               placeholder="Hỏi bác sĩ AI của bạn..."
+                               required
+                               autocomplete="off"
+                               class="flex-1 px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all text-sm">
+                        
+                        <button type="submit"
+                                class="px-6 py-3 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-xl font-medium hover:shadow-lg transition-all">
+                            Gửi
+                        </button>
+                    </form>
+                    
+                    <p class="text-xs text-gray-500 mt-2 text-center">
+                        💡 Powered by Gemini AI • Tư vấn miễn phí 24/7
+                    </p>
+                </div>
+                
+            </div>
+
+            <!-- Info Banner -->
+            <div class="bg-gradient-to-r from-blue-50 to-cyan-50 border-2 border-blue-200 rounded-xl p-6">
+                <div class="flex items-start gap-4">
+                    <div class="text-4xl">💡</div>
+                    <div>
+                        <h4 class="font-bold text-blue-900 mb-2">Lưu ý quan trọng</h4>
+                        <ul class="text-sm text-blue-800 space-y-1">
+                            <li>• Kết quả chỉ mang tính chất tham khảo từ AI</li>
+                            <li>• Nên tham khảo thêm ý kiến chuyên gia nông nghiệp địa phương</li>
+                            <li>• Chụp ảnh rõ nét và đúng phần bị bệnh để có kết quả chính xác hơn</li>
+                            <li>• ✅ Chatbot AI đã được kích hoạt - Hỏi đáp trực tiếp với trợ lý Gemini AI</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        {% endif %}
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white/90 backdrop-blur-md shadow-lg mt-12">
+        <div class="container mx-auto px-4 py-6 text-center">
+            <p class="text-gray-600 text-sm">
+                © 2025 <span class="font-semibold text-green-600">Nông Trí AgriTech</span> • 
+                Thiết kế cho nông dân Việt Nam • 
+                <a href="mailto:support@nongtri.vn" class="text-green-600 hover:text-green-700 font-medium hover:underline">
+                    support@nongtri.vn
+                </a>
+            </p>
+        </div>
+    </footer>
+
+</body>
+</html>
